@@ -262,13 +262,30 @@ if _PERF_MODE not in ("nojs", "bare"):
 # ==========================================
 # 🧠 金額算式解析輔助工具
 # ==========================================
+def normalize_math_text(text):
+    """把口語／全形算式轉成程式算得動的寫法：1加1→1+1、三百減五十→300-50、10除以2→10/2"""
+    import re
+    s = str(text)
+    for a, b in (("＋", "+"), ("－", "-"), ("−", "-"), ("–", "-"), ("＊", "*"), ("×", "*"), ("✕", "*"),
+                 ("÷", "/"), ("／", "/"), ("．", "."), ("，", ""), (",", "")):
+        s = s.replace(a, b)
+    s = s.translate(str.maketrans("０１２３４５６７８９", "0123456789"))
+    for w, o in (("乘以", "*"), ("除以", "/"), ("加上", "+"), ("減去", "-"), ("减去", "-"),
+                 ("乘", "*"), ("除", "/"), ("加", "+"), ("減", "-"), ("减", "-")):
+        s = s.replace(w, o)
+    s = re.sub(r"(?<=\d)\s*[xX]\s*(?=\d)", "*", s)
+    # 中文數字 → 阿拉伯數字（一百二十→120）
+    s = re.sub(r"[%s]+" % _CN_NUM_CHARS, lambda m: str(_cn_to_int(m.group(0))), s)
+    return s
+
 def parse_math_expr(expr_str):
+    """金額欄位的算式計算：支援 + - * /，也支援口說的「1加1」「三百減五十」「10除以2」"""
     try:
-        allowed = "0123456789+-*/. "
-        cleaned = "".join(c for c in str(expr_str) if c in allowed)
-        if not cleaned: return 0.0
+        cleaned = "".join(c for c in normalize_math_text(expr_str) if c in "0123456789+-*/. ")
+        if not cleaned.strip() or "**" in cleaned:
+            return 0.0
         return float(eval(cleaned))
-    except:
+    except Exception:
         return 0.0
 
 def _send_line_broadcast(message):
@@ -735,8 +752,17 @@ def parse_voice_text(text, members, expense_cats, income_cats, today=None):
 
     # 金額（優先「數字＋元/塊」，其次中文數字＋元/塊，最後取最後一個數字）
     amount, amt_span = None, None
-    ma = re.search(r"(?:NT)?\s*[$＄]\s*(\d+(?:\.\d+)?)", work) or re.search(r"(\d+(?:\.\d+)?)\s*(?:元|塊|块|圓|圆|NT\$?|台幣)", work)
-    if ma:
+    _NUM = r"(?:\d+(?:\.\d+)?|[%s]+)" % _CN_NUM_CHARS
+    _OP = r"(?:\+|＋|加上|加|-|－|減去|减去|減|减|\*|＊|×|乘以|乘|÷|／|/|除以|除|[xX](?=\s*\d))"
+    m_expr = re.search(r"[$＄]?\s*" + _NUM + r"(?:\s*" + _OP + r"\s*" + _NUM + r")+\s*(?:元|塊|块|圓|圆)?", work)
+    if m_expr:
+        val = parse_math_expr(m_expr.group(0))
+        if val and val > 0:
+            amount, amt_span = float(val), m_expr.group(0)
+    ma = None if amt_span else re.search(r"(?:NT)?\s*[$＄]\s*(\d+(?:\.\d+)?)", work) or re.search(r"(\d+(?:\.\d+)?)\s*(?:元|塊|块|圓|圆|NT\$?|台幣)", work)
+    if amt_span:
+        pass
+    elif ma:
         amount, amt_span = float(ma.group(1)), ma.group(0)
     else:
         mc = re.search(r"([%s]+)\s*(?:元|塊|块|圓|圆)" % _CN_NUM_CHARS, work)
@@ -1692,3 +1718,4 @@ with tab_settings:
             st.link_button("📄 開啟 Google Sheet", sheet_url, type="primary", use_container_width=True)
         else:
             st.caption("尚未設定網址，請先在上方貼上。")
+
