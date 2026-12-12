@@ -519,7 +519,7 @@ def with_date_dt(df):
     return out
 
 @st.cache_data(show_spinner=False)
-def build_trend_fig(df, trend_type, trend_person, trend_granularity):
+def build_trend_fig(df, trend_type, trend_person, trend_granularity, trend_item="全部項目"):
     """歷年/月趨勢圖：回傳 plotly 圖或 None（無資料）。df 只含必要欄位，資料沒變就直接用快取"""
     d = df.copy()
     d["日期_dt"] = pd.to_datetime(d["日期"], errors="coerce")
@@ -536,8 +536,21 @@ def build_trend_fig(df, trend_type, trend_person, trend_granularity):
         data.columns = ["期間", "金額"]
         bar_color = "#558B6E"
     else:
-        data = d[d["類型"] == trend_type].groupby("期間")["金額"].sum().reset_index()
+        d = d[d["類型"] == trend_type]
         bar_color = "#F5A623" if trend_type == "支出" else "#558B6E"
+        if trend_item == "各項目比較":
+            # 每個分類一種顏色，同一年/月的各分類堆疊在一起，可看歷年各項目的花費變化
+            data = d.groupby(["期間", "類別"])["金額"].sum().reset_index().sort_values("期間")
+            if data.empty:
+                return None
+            fig = px.bar(data, x="期間", y="金額", color="類別", barmode="stack",
+                         color_discrete_sequence=["#F5A623", "#E07A5F", "#558B6E", "#FFC857", "#C2410C", "#81B29A", "#F2CC8F", "#B56576", "#6D9DC5", "#A9895C"])
+            fig.update_layout(font=dict(size=13), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", xaxis_title="", yaxis_title="",
+                              legend=dict(orientation="h", y=-0.25, x=0.5, xanchor="center", title_text=""))
+            return fig
+        if trend_item not in ("全部項目",):
+            d = d[d["類別"] == trend_item]   # 只看某一個分類（項目）的歷年變化
+        data = d.groupby("期間")["金額"].sum().reset_index()
     data = data.sort_values("期間")
     if data.empty:
         return None
@@ -1310,9 +1323,18 @@ with tab_charts:
         with t_col3:
             trend_granularity = pick_choice("顯示區間", ["以月為區間", "以年為區間"], key="trend_granularity_ch", compact=True)
 
-        _core = st.session_state.expenses_df[["日期", "類型", "記帳人", "金額"]]
+        # 項目（分類）：全部／各項目比較（堆疊）／只看某一個項目。淨額沒有分類可選，固定看全部
+        if trend_type == "支出":
+            _item_opts = ["全部項目", "各項目比較"] + st.session_state.expense_categories
+        elif trend_type == "收入":
+            _item_opts = ["全部項目", "各項目比較"] + st.session_state.income_categories
+        else:
+            _item_opts = ["全部項目"]
+        trend_item = pick_choice("項目（分類）", _item_opts, key=f"trend_item_ch_{trend_type}")
+
+        _core = st.session_state.expenses_df[["日期", "類型", "記帳人", "金額", "類別"]]
         if not _core.empty:
-            fig_trend = build_trend_fig(_core, trend_type, trend_person, trend_granularity)
+            fig_trend = build_trend_fig(_core, trend_type, trend_person, trend_granularity, trend_item)
             if fig_trend is None:
                 st.info("此條件下尚無數據。")
             else:
