@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#FFF6E0">
+<meta name="description" content="小窩記帳：兩個人的手機記帳本，資料存在你自己的 Google 試算表">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="小窩記帳">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+<title>小窩記帳</title>
+<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/mobile.css">
+</head>
+<body>
+<div id="page-home" class="page" hidden>
+  <header class="topbar">
+    <div class="month-nav">
+      <button class="icon-btn" id="prevYear" aria-label="上一年">«</button>
+      <button class="icon-btn" id="prevMonth" aria-label="上一月">‹</button>
+      <div class="month-label" id="monthLabel" aria-live="polite">—</div>
+      <button class="icon-btn" id="nextMonth" aria-label="下一月">›</button>
+      <button class="icon-btn" id="nextYear" aria-label="下一年">»</button>
+    </div>
+    <div class="sync" id="syncStatus" role="status"></div>
+  </header>
+
+  <main>
+    <section class="summary" aria-label="本月總計">
+      <div class="card"><div class="k">收入</div><div class="v inc" id="sumInc">0</div></div>
+      <div class="card"><div class="k">支出</div><div class="v exp" id="sumExp">0</div></div>
+      <div class="card"><div class="k">結餘</div><div class="v" id="sumBal">0</div></div>
+    </section>
+
+    <section class="filters">
+      <button class="link-btn" id="toggleFilter" aria-expanded="false" aria-controls="filterPanel">🔍 篩選查詢 <span id="filterBadge"></span></button>
+      <div class="filter-panel" id="filterPanel" hidden>
+        <div class="lbl">成員</div>
+        <div class="chips" id="fMember"></div>
+        <div class="lbl">類別</div>
+        <div class="chips" id="fCat"></div>
+        <label class="lbl" for="fKw">關鍵字（項目／備註）</label>
+        <input id="fKw" type="search" enterkeyhint="search" placeholder="輸入關鍵字" autocomplete="off">
+        <button class="btn ghost" id="fReset" type="button">↺ 重置全部</button>
+      </div>
+    </section>
+
+    <section id="list" aria-label="明細"></section>
+    <div id="empty" class="empty" hidden>這個月還沒有紀錄，點右下角「＋」開始記帳 🐾</div>
+  </main>
+  <button class="fab" id="fab" aria-label="新增一筆">＋</button>
+</div>
+
+<div id="page-settings" class="page" hidden>
+  <header class="topbar"><h1 class="page-title">⚙️ 設定</h1></header>
+  <main>
+    <section class="panel">
+      <h2>雲端連線</h2>
+      <p class="hint" id="connState"></p>
+      <form id="setup" autocomplete="off">
+        <label class="lbl" for="cfgUrl">Apps Script 網址（以 /exec 結尾）</label>
+        <input id="cfgUrl" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec">
+        <label class="lbl" for="cfgKey">密碼（API_KEY）</label>
+        <input id="cfgKey" type="password" autocomplete="off">
+        <div class="row-actions">
+          <button type="submit" class="btn primary">連線</button>
+          <button type="button" class="btn" id="syncNow">立即同步</button>
+        </div>
+        <div class="row-actions">
+          <button type="button" class="btn ghost" id="cfgDemo">示範模式</button>
+          <button type="button" class="btn ghost" id="cfgDisconnect">中斷連線</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>換裝置／加入主畫面時</h2>
+      <p class="hint">Safari 和「加入主畫面」的 App 資料是分開的，加入主畫面後要重新連線。用設定代碼可以免重打：先在已連線的地方按「產生」，再到新的地方貼上。<strong>代碼內含密碼，請勿分享給別人。</strong></p>
+      <div class="row-actions">
+        <button type="button" class="btn" id="codeMake">產生設定代碼</button>
+      </div>
+      <input id="codeOut" type="text" readonly aria-label="設定代碼" hidden>
+      <label class="lbl" for="codeIn">貼上設定代碼</label>
+      <input id="codeIn" type="text" autocomplete="off" placeholder="貼上後按「套用」">
+      <div class="row-actions"><button type="button" class="btn" id="codeApply">套用</button></div>
+    </section>
+
+    <section class="panel">
+      <h2>目前的成員與分類</h2>
+      <div class="lbl">成員</div><div class="chips static" id="setMembers"></div>
+      <div class="lbl">支出分類</div><div class="chips static" id="setExp"></div>
+      <div class="lbl">收入分類</div><div class="chips static" id="setInc"></div>
+      <p class="hint">這些來自你的 Google 試算表設定列。目前版本先唯讀；要修改請先用舊版 Streamlit。</p>
+    </section>
+
+    <section class="panel">
+      <h2>關於</h2>
+      <p class="hint" id="aboutInfo"></p>
+      <div class="row-actions"><button type="button" class="btn" id="checkUpdate">檢查更新</button></div>
+    </section>
+  </main>
+</div>
+
+<nav class="bottom-nav" aria-label="主要導覽">
+  <button class="nav-btn on" data-page="home" aria-current="page"><span class="ic">🏠</span><span>明細</span></button>
+  <button class="nav-btn" data-page="settings"><span class="ic">⚙️</span><span>設定</span></button>
+</nav>
+
+<!-- 新增／編輯 -->
+<div class="sheet-wrap" id="sheetWrap" hidden>
+  <div class="backdrop" id="sheetBackdrop"></div>
+  <form class="sheet" id="sheet" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-title" id="sheetTitle">記一筆</div>
+    <div class="seg" id="typeSeg" role="tablist">
+      <button type="button" role="tab" data-v="支出" class="on">💸 支出</button>
+      <button type="button" role="tab" data-v="收入">✨ 收入</button>
+    </div>
+    <label class="lbl" for="fDate">日期</label>
+    <input id="fDate" type="date" required>
+    <div class="lbl">成員</div>
+    <div class="chips" id="sMember"></div>
+    <div class="lbl">分類</div>
+    <div class="chips" id="sCat"></div>
+    <label class="lbl" for="fItem">項目</label>
+    <input id="fItem" type="text" enterkeyhint="next" placeholder="例如：晚餐" maxlength="60">
+    <label class="lbl" for="fAmt">金額（可打算式，或說「1加1」）</label>
+    <input id="fAmt" type="text" inputmode="text" enterkeyhint="done" placeholder="例如：120 或 80+40">
+    <div class="calc" id="calcHint" aria-live="polite"></div>
+    <label class="lbl" for="fNote">備註（選填）</label>
+    <input id="fNote" type="text" enterkeyhint="done" maxlength="80">
+    <div class="sheet-actions">
+      <button type="button" class="btn ghost" id="sCancel">取消</button>
+      <button type="button" class="btn danger" id="sDelete" hidden>刪除</button>
+      <button type="submit" class="btn primary" id="sSave">儲存</button>
+    </div>
+  </form>
+</div>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button id="toastBtn" class="link-btn" hidden></button></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

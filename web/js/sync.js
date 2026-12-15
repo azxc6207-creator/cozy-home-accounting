@@ -1,0 +1,73 @@
+// 同步：把「新增／修改／刪除」排成佇列，在背景依序送到雲端；失敗會保留並自動重試。
+// 畫面永遠先更新（資料先寫進 IndexedDB），所以點下去不用等雲端。
+import { S, connected, emit } from "./state.js";
+import { DB } from "./database.js";
+import { callApi } from "./google-sheets.js";
+import { COLS, DEFAULT_SETTINGS, RETRY_MS } from "./config.js";
+
+let retryTimer = null;
+let delayTimer = null;
+
+export function normRow(r) {
+  const o = {};
+  COLS.forEach((c) => { o[c] = r[c] == null ? "" : r[c]; });
+  o["金額"] = Number(o["金額"]) || 0;
+  o["日期"] = String(o["日期"]).slice(0, 10);
+  if (!o["類型"]) o["類型"] = "支出";
+  return o;
+}
+
+export async function enqueue(op) {
+  const q = await DB.addQueue(op);
+  S.queue.push(q);
+  emit();
+  flush();
+  return q;
+}
+
+export async function cancelQueued(qid) {
+  await DB.removeQueue(qid);
+  S.queue = S.queue.filter((q) => q.qid !== qid);
+  emit();
+}
+
+export async function flush() {
+  if (S.syncing || !connected() || !S.queue.length) return;
+  S.syncing = true; emit();
+  try {
+    while (S.queue.length) {
+      const op = S.queue[0];
+      const wait = (op.notBefore || 0) - Date.now(); // 刪除要等「復原時間」過後才真的送出
+      if (wait > 0) { clearTimeout(delayTimer); delayTimer = setTimeout(flush, wait + 50); break; }
+      if (!S.cfg.demo) await callApi(S.cfg, op.op, op.op === "delete" ? { id: op.id } : { row: op.row });
+      S.queue.shift();
+      await DB.removeQueue(op.qid);
+      emit();
+    }
+    S.error = "";
+  } catch (e) {
+    S.error = e.fatal ? "密碼不正確，請到「設定」重新輸入" : (e.message || "同步失敗");
+    if (!e.fatal) { clearTimeout(retryTimer); retryTimer = setTimeout(flush, RETRY_MS); }
+  } finally { S.syncing = false; emit(); }
+}
+
+/** 從雲端讀取最新資料。還有沒送出的修改、或讀取期間使用者又改了資料時，不覆蓋本機。 */
+export async function refresh() {
+  if (!connected() || S.cfg.demo || S.queue.length || S.syncing) return;
+  const seq0 = S.seq;
+  try {
+    const j = await callApi(S.cfg, "load");
+    if (S.queue.length || S.seq !== seq0) return;
+    const rows = (j.rows || []).map(normRow);
+    S.rows = rows;
+    S.rawSettings = j.settings || {};
+    S.settings = { ...DEFAULT_SETTINGS, ...S.rawSettings };
+    await DB.replaceRows(rows);
+    await DB.setMeta("settings", S.rawSettings);
+    await DB.setMeta("lastSync", Date.now());
+    S.error = "";
+  } catch (e) {
+    S.error = e.fatal ? "密碼不正確，請到「設定」重新輸入" : "讀取雲端失敗，先顯示上次的資料";
+  }
+  emit();
+}

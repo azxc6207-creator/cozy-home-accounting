@@ -1,0 +1,89 @@
+// 設定頁：雲端連線、設定代碼、成員與分類（唯讀）、版本與更新
+import { S, connected, emit } from "../state.js";
+import { $, chipGroup, todayStr, pad } from "../utils.js";
+import { DB } from "../database.js";
+import { flush, refresh } from "../sync.js";
+import { APP_VERSION, COLS } from "../config.js";
+import { checkForUpdate } from "../pwa.js";
+import { toast } from "./toast.js";
+
+const isStandalone = () => window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+
+export function renderSettings() {
+  const st = $("connState");
+  st.textContent = S.cfg.demo ? "目前是示範模式：資料只存在這支手機，不會上傳。"
+    : connected() ? (S.error ? `已設定連線，但：${S.error}` : "已連線到你的 Google 試算表。")
+    : "尚未連線。請填入 Apps Script 網址與密碼（設定方法見 web/README.md）。";
+  if (document.activeElement !== $("cfgUrl")) $("cfgUrl").value = S.cfg.url || "";
+  if (document.activeElement !== $("cfgKey")) $("cfgKey").value = S.cfg.key || "";
+  chipGroup($("setMembers"), S.settings.members, "", () => {});
+  chipGroup($("setExp"), S.settings.expense_categories, "", () => {});
+  chipGroup($("setInc"), S.settings.income_categories, "", () => {});
+  DB.getMeta("lastSync", 0).then((t) => {
+    const last = t ? new Date(t) : null;
+    $("aboutInfo").textContent =
+      `版本 ${APP_VERSION}　｜　${isStandalone() ? "主畫面 App 模式" : "Safari 網頁模式"}\n` +
+      `本機資料 ${S.rows.length} 筆　｜　待同步 ${S.queue.length} 筆\n` +
+      `最後同步：${last ? `${last.getMonth() + 1}/${last.getDate()} ${pad(last.getHours())}:${pad(last.getMinutes())}` : "尚未"}\n` +
+      `本機儲存：${S.persistent ? "IndexedDB（正常）" : "暫存記憶體（關閉後會消失）"}`;
+  });
+}
+
+function demoRows() {
+  const m = S.settings.members, ym = todayStr().slice(0, 7);
+  const mk = (i, type, cat, item, amt, who, day) => ({
+    ...Object.fromEntries(COLS.map((c) => [c, ""])),
+    ID: `${type === "支出" ? "EXP" : "INC"}-demo${i}`, "日期": `${ym}-${pad(day)}`, "類型": type, "類別": cat, "項目": item, "金額": amt, "記帳人": who, "結帳狀態": "未結帳",
+  });
+  return [mk(1, "收入", S.settings.income_categories[0], "薪水", 42000, m[0], 1), mk(2, "支出", S.settings.expense_categories[0], "晚餐", 320, m[1] || m[0], 2), mk(3, "支出", S.settings.expense_categories[2], "捷運", 35, m[0], 2)];
+}
+
+async function resetLocalData(rows) {
+  S.seq++; S.rows = rows; S.queue = [];
+  await DB.replaceRows(rows); await DB.clearQueue();
+}
+
+export function initSettings() {
+  $("setup").onsubmit = async (e) => {
+    e.preventDefault();
+    const url = $("cfgUrl").value.trim(), key = $("cfgKey").value;
+    if (!/^https?:\/\//.test(url) || !key) { toast("請填入完整網址與密碼"); return; }
+    const wasDemo = S.cfg.demo;
+    if (wasDemo) await resetLocalData([]);
+    S.cfg = { url, key, demo: false }; S.error = "";
+    await DB.setMeta("cfg", S.cfg);
+    emit(); toast("連線中…", { ms: 1500 });
+    await refresh(); await flush();
+    toast(S.error ? "連線失敗，請檢查網址與密碼" : `已連線，載入 ${S.rows.length} 筆資料`);
+  };
+  $("syncNow").onclick = async () => { if (!connected()) { toast("尚未連線"); return; } await flush(); await refresh(); toast(S.error || "已同步"); };
+  $("cfgDemo").onclick = async () => {
+    if (!S.cfg.demo && S.rows.length && !confirm("示範模式會清除這支手機上暫存的記帳資料（雲端試算表不受影響）。要繼續嗎？")) return;
+    S.cfg = { url: "", key: "", demo: true }; S.error = "";
+    await DB.setMeta("cfg", S.cfg); await resetLocalData(demoRows()); emit(); toast("已切換到示範模式");
+  };
+  $("cfgDisconnect").onclick = async () => {
+    if (!confirm("中斷連線後，這支手機不會再同步。本機已有的資料會保留。要繼續嗎？")) return;
+    const wasDemo = S.cfg.demo;
+    S.cfg = { url: "", key: "", demo: false }; S.error = "";
+    await DB.deleteMeta("cfg"); if (wasDemo) await resetLocalData([]); emit(); toast("已中斷連線");
+  };
+  $("codeMake").onclick = async () => {
+    if (!S.cfg.url || !S.cfg.key) { toast("還沒有連線設定可以產生"); return; }
+    const code = btoa(unescape(encodeURIComponent(JSON.stringify({ u: S.cfg.url, k: S.cfg.key }))));
+    const out = $("codeOut"); out.value = code; out.hidden = false; out.focus(); out.select();
+    try { await navigator.clipboard.writeText(code); toast("已複製設定代碼"); } catch (e) { toast("請長按代碼全選後拷貝"); }
+  };
+  $("codeApply").onclick = async () => {
+    try {
+      const o = JSON.parse(decodeURIComponent(escape(atob($("codeIn").value.trim()))));
+      if (!o.u || !o.k) throw new Error("bad");
+      $("cfgUrl").value = o.u; $("cfgKey").value = o.k; $("codeIn").value = "";
+      $("setup").requestSubmit();
+    } catch (e) { toast("設定代碼不正確"); }
+  };
+  $("checkUpdate").onclick = async () => {
+    const r = await checkForUpdate();
+    toast(r === "ready" ? "有新版本，請按提示更新" : r === "latest" ? "已經是最新版本" : r === "unsupported" ? "這個瀏覽器不支援離線更新" : "檢查失敗，請稍後再試");
+  };
+}

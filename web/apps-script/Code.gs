@@ -1,0 +1,113 @@
+/**
+ * 小窩記帳 — Google Apps Script 後端
+ * 讀寫「同一份」Google 試算表（第一個工作表），格式與原本 Streamlit 版相同：
+ *   欄位：ID, 日期, 類型, 類別, 項目, 金額, 記帳人, 備註, 結帳狀態, 結帳單號, 已同意人, 專案
+ *   設定存在 ID = "SYS_SETTINGS" 的那一列，備註欄放 JSON。
+ * 只用「單列」操作（新增／修改／刪除一列），並用鎖避免兩人同時存檔互相覆蓋。
+ *
+ * 部署：把這份程式貼到試算表的「擴充功能 → Apps Script」，
+ *   1) 專案設定 → 指令碼屬性 → 新增 API_KEY = 你自訂的密碼
+ *   2) 部署 → 新增部署作業 → 類型「網頁應用程式」→ 執行身分「我」→ 存取權「所有人」→ 複製 /exec 網址
+ */
+var COLS = ["ID", "日期", "類型", "類別", "項目", "金額", "記帳人", "備註", "結帳狀態", "結帳單號", "已同意人", "專案"];
+
+function doPost(e) {
+  var p;
+  try { p = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: "bad_request" }); }
+  var key = PropertiesService.getScriptProperties().getProperty("API_KEY");
+  if (!key || p.key !== key) return out_({ ok: false, error: "unauthorized" });
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(20000); } catch (err) { return out_({ ok: false, error: "busy" }); }
+  try {
+    var sh = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+    ensureHeader_(sh);
+    switch (p.action) {
+      case "load": return out_(load_(sh));
+      case "add": return out_(add_(sh, p.row));
+      case "update": return out_(update_(sh, p.row));
+      case "delete": return out_(delete_(sh, p.id));
+      case "saveSettings": return out_(saveSettings_(sh, p.settings));
+      default: return out_({ ok: false, error: "unknown_action" });
+    }
+  } catch (err) {
+    return out_({ ok: false, error: String(err) });
+  } finally { lock.releaseLock(); }
+}
+
+// 瀏覽器直接開網址時的說明（不洩漏資料）
+function doGet() { return ContentService.createTextOutput("小窩記帳 API 運作中"); }
+
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+function ensureHeader_(sh) {
+  if (sh.getLastRow() === 0) sh.getRange(1, 1, 1, COLS.length).setValues([COLS]);
+}
+
+function cell_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, Session.getScriptTimeZone(), "yyyy-MM-dd");
+  return v === null || v === undefined ? "" : v;
+}
+
+function readAll_(sh) {
+  var last = sh.getLastRow();
+  if (last < 2) return { head: COLS, rows: [] };
+  var vals = sh.getRange(1, 1, last, Math.max(sh.getLastColumn(), COLS.length)).getValues();
+  var head = vals[0].map(String);
+  var rows = [];
+  for (var i = 1; i < vals.length; i++) {
+    var o = {};
+    for (var c = 0; c < head.length; c++) o[head[c]] = cell_(vals[i][c]);
+    rows.push(o);
+  }
+  return { head: head, rows: rows };
+}
+
+function load_(sh) {
+  var all = readAll_(sh), data = [], settings = {};
+  all.rows.forEach(function (r) {
+    if (r["ID"] === "SYS_SETTINGS") { try { settings = JSON.parse(r["備註"]); } catch (e) {} }
+    else if (r["ID"]) data.push(r);
+  });
+  return { ok: true, rows: data, settings: settings };
+}
+
+function findRow_(sh, id) {
+  var last = sh.getLastRow();
+  if (last < 2) return -1;
+  var ids = sh.getRange(2, 1, last - 1, 1).getValues();
+  for (var i = 0; i < ids.length; i++) if (String(ids[i][0]) === String(id)) return i + 2;
+  return -1;
+}
+
+function toValues_(row) { return COLS.map(function (c) { return row[c] === undefined ? "" : row[c]; }); }
+
+function add_(sh, row) {
+  if (findRow_(sh, row["ID"]) > 0) return { ok: true, dup: true }; // 重送不會重複新增
+  var r = sh.getLastRow() + 1;
+  sh.getRange(r, 2).setNumberFormat("@"); // 日期欄存成純文字，避免被自動轉成日期格式
+  sh.getRange(r, 1, 1, COLS.length).setValues([toValues_(row)]);
+  return { ok: true };
+}
+
+function update_(sh, row) {
+  var r = findRow_(sh, row["ID"]);
+  if (r < 0) return add_(sh, row);
+  sh.getRange(r, 2).setNumberFormat("@");
+  sh.getRange(r, 1, 1, COLS.length).setValues([toValues_(row)]);
+  return { ok: true };
+}
+
+function delete_(sh, id) {
+  var r = findRow_(sh, id);
+  if (r > 0) sh.deleteRow(r);
+  return { ok: true };
+}
+
+function saveSettings_(sh, settings) {
+  var r = findRow_(sh, "SYS_SETTINGS");
+  var row = { "ID": "SYS_SETTINGS", "日期": "2099-12-31", "類型": "系統", "類別": "系統", "項目": "設定檔", "金額": 0, "記帳人": "系統", "備註": JSON.stringify(settings) };
+  if (r < 0) r = sh.getLastRow() + 1;
+  sh.getRange(r, 2).setNumberFormat("@");
+  sh.getRange(r, 1, 1, COLS.length).setValues([toValues_(row)]);
+  return { ok: true };
+}

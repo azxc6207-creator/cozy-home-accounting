@@ -1,0 +1,31 @@
+/* 版面：頂部列、主內容、底部導覽、底部彈出表單 */
+.page{min-height:100vh;padding-bottom:calc(var(--nav-h) + var(--safe-b) + 84px)}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,246,224,.97);
+  padding:calc(8px + var(--safe-t)) 14px 8px;border-bottom:1px solid var(--line)}
+.page-title{font-size:22px;font-weight:900;color:var(--orange-d);max-width:480px;margin:0 auto;padding:6px 0}
+.month-nav{display:grid;grid-template-columns:44px 44px minmax(0,1fr) 44px 44px;align-items:center;gap:4px;max-width:480px;margin:0 auto}
+.month-label{text-align:center;font-weight:900;font-size:20px;white-space:nowrap}
+.sync{max-width:480px;margin:2px auto 0;min-height:20px;font-size:13px;color:var(--muted)}
+.sync.err{color:var(--orange-d);font-weight:700}
+main{max-width:480px;margin:0 auto;padding:10px 14px}
+
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;
+  background:rgba(255,253,246,.98);border-top:1px solid var(--line);
+  padding:6px 8px calc(6px + var(--safe-b))}
+.nav-btn{flex:1;max-width:200px;min-height:var(--nav-h);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  background:none;border:none;border-radius:14px;color:var(--muted);font-size:13px;font-weight:700}
+.nav-btn .ic{font-size:22px;line-height:1}
+.nav-btn.on{color:var(--orange-d);background:#FFF1D6}
+.nav-btn:active{transform:scale(.96)}
+
+.fab{position:fixed;right:max(16px,var(--safe-r));bottom:calc(var(--nav-h) + var(--safe-b) + 22px);width:60px;height:60px;border-radius:30px;border:none;
+  background:var(--orange);color:#fff;font-size:32px;font-weight:900;box-shadow:0 6px 16px rgba(184,57,10,.35);z-index:30}
+.fab:active{transform:scale(.92)}
+
+.sheet-wrap{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.backdrop{position:absolute;inset:0;background:rgba(61,50,44,.45)}
+.sheet{position:relative;width:100%;max-width:480px;max-height:calc(var(--vvh,100vh) * .94);overflow-y:auto;background:var(--bg);
+  border-radius:20px 20px 0 0;padding:16px 16px calc(16px + var(--safe-b));-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.sheet-title{font-weight:900;font-size:20px;color:var(--orange-d);margin-bottom:8px}
+.sheet-actions{display:flex;gap:8px;margin-top:16px}
+@media (prefers-reduced-motion:no-preference){.sheet{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}}
