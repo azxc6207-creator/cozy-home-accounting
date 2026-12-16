@@ -1,7 +1,6 @@
 /* 手機細節：窄螢幕（iPhone SE 375px 以下與 320px 備援）、橫向、減少動態 */
 @media (max-width:380px){
-  .month-label{font-size:17px}
-  main{padding:10px 10px}
+  main{padding:12px 10px}
   .topbar{padding-left:10px;padding-right:10px}
   .card .v{font-size:16px}
   .summary{gap:6px}
@@ -9,7 +8,7 @@
 }
 @media (min-width:481px){
   body{background:#F3E6C6}
-  .page,.bottom-nav{background:var(--bg)}
+  .bottom-nav{background:rgba(255,253,246,.96)}
   .page{max-width:480px;margin:0 auto;box-shadow:0 0 0 1px var(--line)}
   .bottom-nav{max-width:480px;left:50%;transform:translateX(-50%)}
 }

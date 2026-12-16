@@ -50,7 +50,7 @@ function startVoice(text) {
   const t = String(text || "").trim(); if (!t) return;
   if (!connected()) { showPage("settings"); toast("請先連線，再使用快速記帳"); return; }
   const p = parseVoiceText(t, S.settings.members, S.settings.expense_categories, S.settings.income_categories);
-  if (p.date.slice(0, 7) !== S.month) { S.month = p.date.slice(0, 7); }
+  if (p.date.slice(0, 7) !== S.month) { S.month = p.date.slice(0, 7); S.selDate = ""; }
   showPage("home"); openEntry(null, p);
 }
 

@@ -9,6 +9,7 @@ export const S = {
   rawSettings: {},
   seq: 0, // 每次本機修改資料就 +1，用來判斷「讀取雲端期間使用者是否又改了資料」
   month: todayStr().slice(0, 7),
+  selDate: "",
   filter: { member: "", cat: "", kw: "" },
   queue: [],
   syncing: false,

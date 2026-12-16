@@ -28,8 +28,9 @@ input[type=text],input[type=search],input[type=date],input[type=url],input[type=
 input:focus{outline:3px solid rgba(245,166,35,.55);border-color:var(--orange)}
 input[aria-invalid=true]{border-color:var(--red)}
 
-.day{margin-top:14px}
-.day-head{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);font-weight:700;padding:0 4px 6px}
+.day-head{display:flex;justify-content:space-between;gap:8px;font-size:17px;color:var(--orange-d);font-weight:900;margin-bottom:8px}
+#dayHead:empty{display:none}
+#budgets:empty{display:none}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;text-align:left;
   background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;margin-bottom:8px;min-height:58px}
 .row:active{transform:scale(.985)}
@@ -38,7 +39,7 @@ input[aria-invalid=true]{border-color:var(--red)}
 .row .amt{font-weight:900;font-size:18px;white-space:nowrap}
 .row .amt.inc{color:var(--green)} .row .amt.exp{color:var(--red)}
 .row.pending{opacity:.65}
-.empty{text-align:center;color:var(--muted);padding:40px 10px}
+.empty{text-align:center;color:var(--muted);padding:12px 6px}
 
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .seg button{min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:800}
@@ -46,7 +47,7 @@ input[aria-invalid=true]{border-color:var(--red)}
 .calc{min-height:22px;font-size:14px;color:var(--green);margin-top:4px;font-weight:700}
 .calc.bad{color:var(--red)}
 
-.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px 14px;margin-bottom:12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px 14px}
 .panel h2{font-size:18px;color:var(--orange-d);margin-bottom:4px}
 .hint{font-size:14px;color:var(--muted);line-height:1.55;margin:6px 0}
 .row-actions{display:flex;gap:8px;margin-top:12px}
@@ -115,3 +116,49 @@ input[aria-invalid=true]{border-color:var(--red)}
 .ft-form .btn{margin-top:10px;width:100%}
 .btn-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:8px 0}
 .file-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;cursor:pointer;margin-top:4px}
+
+/* 統一間距：卡片內最後一個元素不留多餘空白 */
+.panel>:last-child{margin-bottom:0}
+.panel .row:last-child{margin-bottom:0}
+.panel.filters{padding:2px 10px}
+.panel.filters .filter-panel{background:none;border:none;padding:0 0 12px}
+.summary .card{padding:12px 8px}
+
+/* 月曆 */
+.calendar{padding:8px 10px 12px}
+.cal-head{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;margin-bottom:4px}
+.cal-nav{height:44px;background:none;border:none;font-size:32px;line-height:1;color:var(--ink);border-radius:12px;padding:0}
+.cal-nav:active{background:#FFF1D6}
+.cal-title{min-height:44px;background:none;border:none;font-size:21px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;border-radius:12px}
+.cal-title:not(.static):active{background:#FFF1D6}
+.cal-title.static{cursor:default}
+.chev{width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}
+.chev.up{transform:rotate(-135deg) translate(-2px,-2px)}
+.cal-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0;text-align:center;font-size:15px;font-weight:700;color:var(--muted)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:2px;margin-top:6px}
+.cal-day{position:relative;height:46px;background:none;border:none;padding:0;display:flex;align-items:center;justify-content:center;font-size:19px}
+.cal-day .n{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background .12s}
+.cal-day:active .n{background:#FFE3A8}
+.cal-day.sel .n{background:#FFE3A8;box-shadow:0 0 0 2.5px var(--orange)}
+.cal-day.today .n{background:var(--red);color:#fff;font-weight:800}
+.cal-day.today.sel .n{background:var(--red);box-shadow:0 0 0 2.5px var(--orange)}
+.cal-day.has::after{content:"";position:absolute;bottom:0;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--orange)}
+.month-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
+.month-btn{min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:17px;font-weight:700}
+.month-btn.on{background:var(--orange);border-color:var(--orange);color:#3D1F00;font-weight:900}
+.cal-today{width:100%;flex:none}
+
+/* 動態背景：只用 transform／opacity，減少耗電；「減少動態效果」時會自動靜止 */
+.bg-anim{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:linear-gradient(180deg,#FFF6E0 0%,#FFEFD2 100%)}
+.bg-anim i{position:absolute;border-radius:50%;will-change:transform}
+.bg-anim .b1{width:340px;height:340px;left:-110px;top:6%;background:radial-gradient(circle,rgba(255,196,110,.55) 0%,rgba(255,196,110,0) 68%);animation:drift1 26s ease-in-out infinite alternate}
+.bg-anim .b2{width:300px;height:300px;right:-100px;top:36%;background:radial-gradient(circle,rgba(255,160,130,.40) 0%,rgba(255,160,130,0) 68%);animation:drift2 32s ease-in-out infinite alternate}
+.bg-anim .b3{width:320px;height:320px;left:6%;bottom:-120px;background:radial-gradient(circle,rgba(255,224,130,.60) 0%,rgba(255,224,130,0) 68%);animation:drift3 29s ease-in-out infinite alternate}
+.bg-anim .b4{width:240px;height:240px;right:8%;top:-80px;background:radial-gradient(circle,rgba(250,190,150,.45) 0%,rgba(250,190,150,0) 68%);animation:drift1 35s ease-in-out infinite alternate-reverse}
+.bg-anim .f{position:absolute;bottom:-50px;font-size:26px;opacity:0;animation:floatUp 22s linear infinite;will-change:transform}
+.f1{left:7%;animation-delay:0s}.f2{left:24%;animation-delay:5s;font-size:20px!important}.f3{left:46%;animation-delay:11s}.f4{left:63%;animation-delay:3s;font-size:22px!important}.f5{left:80%;animation-delay:8s;font-size:18px!important}.f6{left:92%;animation-delay:15s}
+@keyframes drift1{from{transform:translate(0,0) scale(1)}to{transform:translate(60px,90px) scale(1.15)}}
+@keyframes drift2{from{transform:translate(0,0) scale(1.1)}to{transform:translate(-70px,-60px) scale(.95)}}
+@keyframes drift3{from{transform:translate(0,0) scale(1)}to{transform:translate(80px,-70px) scale(1.2)}}
+@keyframes floatUp{0%{transform:translateY(0) rotate(-10deg);opacity:0}12%{opacity:.3}85%{opacity:.3}100%{transform:translateY(-115vh) rotate(25deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.bg-anim .f{display:none}}

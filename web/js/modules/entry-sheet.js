@@ -33,7 +33,7 @@ export async function openEntry(row, prefill = null) {
     : { type: "支出", member: S.settings.members.includes(last) ? last : S.settings.members[0], cat: S.settings.expense_categories[0], proj: "" };
   if (prefill) form = { type: prefill.type, member: prefill.payer, cat: prefill.category, proj: "" };
   $("sheetTitle").textContent = row ? "✏️ 編輯紀錄" : prefill ? "🎤 確認這筆" : "記一筆";
-  $("fDate").value = row ? row["日期"] : prefill ? prefill.date : todayStr();
+  $("fDate").value = row ? row["日期"] : prefill ? prefill.date : S.selDate || todayStr();
   $("fItem").value = row ? row["項目"] : prefill ? prefill.item : "";
   $("fAmt").value = row ? String(row["金額"]) : prefill && prefill.amount ? String(prefill.amount) : "";
   $("fNote").value = row ? row["備註"] : "";
@@ -72,7 +72,7 @@ async function save(ev) {
   if (!editing) row["結帳狀態"] = "未結帳";
   DB.setMeta("lastMember", form.member);
   const isEdit = !!editing;
-  if (row["日期"].slice(0, 7) !== S.month) S.month = row["日期"].slice(0, 7); // 記到別的月份時，自動切到那個月
+  if (row["日期"].slice(0, 7) !== S.month) { S.month = row["日期"].slice(0, 7); } S.selDate = row["日期"]; // 記到別的月份時，自動切到那個月
   closeEntry();
   toast(isEdit ? "已儲存修改" : "🎉 已新增");
   await (isEdit ? updateRecord(row) : addRecord(row));

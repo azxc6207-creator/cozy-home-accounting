@@ -19,19 +19,16 @@
 <link rel="stylesheet" href="css/mobile.css">
 </head>
 <body>
+<div class="bg-anim" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><span class="f f1">🐾</span><span class="f f2">✨</span><span class="f f3">🐾</span><span class="f f4">🍪</span><span class="f f5">✨</span><span class="f f6">🐾</span></div>
 <div id="page-home" class="page" hidden>
   <header class="topbar">
-    <div class="month-nav">
-      <button class="icon-btn" id="prevYear" aria-label="上一年">«</button>
-      <button class="icon-btn" id="prevMonth" aria-label="上一月">‹</button>
-      <div class="month-label" id="monthLabel" aria-live="polite">—</div>
-      <button class="icon-btn" id="nextMonth" aria-label="下一月">›</button>
-      <button class="icon-btn" id="nextYear" aria-label="下一年">»</button>
-    </div>
+    <h1 class="page-title">🏠 明細</h1>
     <div class="sync" id="syncStatus" role="status"></div>
   </header>
 
   <main>
+    <section class="panel calendar" id="calendar" aria-label="月曆"></section>
+
     <section class="summary" aria-label="本月總計">
       <div class="card"><div class="k">收入</div><div class="v inc" id="sumInc">0</div></div>
       <div class="card"><div class="k">支出</div><div class="v exp" id="sumExp">0</div></div>
@@ -49,7 +46,7 @@
 
     <div id="budgets"></div>
 
-    <section class="filters">
+    <section class="panel filters">
       <button class="link-btn" id="toggleFilter" aria-expanded="false" aria-controls="filterPanel">🔍 篩選查詢 <span id="filterBadge"></span></button>
       <div class="filter-panel" id="filterPanel" hidden>
         <div class="lbl">成員</div>
@@ -62,8 +59,11 @@
       </div>
     </section>
 
-    <section id="list" aria-label="明細"></section>
-    <div id="empty" class="empty" hidden>這個月還沒有紀錄，點右下角「＋」開始記帳 🐾</div>
+    <section class="panel" id="dayPanel" aria-label="當天明細">
+      <div class="day-head" id="dayHead"></div>
+      <div id="list"></div>
+      <div id="empty" class="empty" hidden></div>
+    </section>
   </main>
   <button class="fab" id="fab" aria-label="新增一筆">＋</button>
 </div>
