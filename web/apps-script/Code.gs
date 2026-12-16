@@ -1,5 +1,6 @@
 /**
- * 小窩記帳 — Google Apps Script 後端
+* @OnlyCurrentDoc 
+* 小窩記帳 — Google Apps Script 後端
  * 讀寫「同一份」Google 試算表（第一個工作表），格式與原本 Streamlit 版相同：
  *   欄位：ID, 日期, 類型, 類別, 項目, 金額, 記帳人, 備註, 結帳狀態, 結帳單號, 已同意人, 專案
  *   設定存在 ID = "SYS_SETTINGS" 的那一列，備註欄放 JSON。
