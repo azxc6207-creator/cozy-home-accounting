@@ -38,6 +38,8 @@
       <div class="card"><div class="k">結餘</div><div class="v" id="sumBal">0</div></div>
     </section>
 
+    <div id="budgets"></div>
+
     <section class="filters">
       <button class="link-btn" id="toggleFilter" aria-expanded="false" aria-controls="filterPanel">🔍 篩選查詢 <span id="filterBadge"></span></button>
       <div class="filter-panel" id="filterPanel" hidden>
@@ -55,6 +57,27 @@
     <div id="empty" class="empty" hidden>這個月還沒有紀錄，點右下角「＋」開始記帳 🐾</div>
   </main>
   <button class="fab" id="fab" aria-label="新增一筆">＋</button>
+</div>
+
+<div id="page-stats" class="page" hidden>
+  <header class="topbar"><h1 class="page-title">📊 統計</h1></header>
+  <main>
+    <section class="panel">
+      <div class="lbl">資料種類</div><div class="chips" id="stKind"></div>
+      <div class="lbl">成員</div><div class="chips" id="stMember"></div>
+      <div class="lbl">趨勢單位（月＝近 12 個月，結束在明細頁的月份）</div><div class="chips" id="stUnit"></div>
+      <div id="stCatWrap"><div class="lbl">項目</div><div class="chips" id="stCat"></div></div>
+    </section>
+    <section class="panel"><h2>收支趨勢</h2><div id="stTrend"></div></section>
+    <section class="panel"><h2>期間分析</h2>
+      <div class="date-range">
+        <label>開始<input type="date" id="stFrom"></label>
+        <label>結束<input type="date" id="stTo"></label>
+      </div>
+      <button type="button" class="btn ghost" id="stThisMonth">明細頁的這個月</button>
+      <div id="stBreak"></div>
+    </section>
+  </main>
 </div>
 
 <div id="page-settings" class="page" hidden>
@@ -109,6 +132,7 @@
 
 <nav class="bottom-nav" aria-label="主要導覽">
   <button class="nav-btn on" data-page="home" aria-current="page"><span class="ic">🏠</span><span>明細</span></button>
+  <button class="nav-btn" data-page="stats"><span class="ic">📊</span><span>統計</span></button>
   <button class="nav-btn" data-page="settings"><span class="ic">⚙️</span><span>設定</span></button>
 </nav>
 

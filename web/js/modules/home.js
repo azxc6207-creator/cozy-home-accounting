@@ -1,6 +1,7 @@
 // 首頁：月份切換、總計、明細卡片列表
 import { S, connected } from "../state.js";
 import { $, el, fmt, pad } from "../utils.js";
+import { renderBudgets } from "./budgets.js";
 import { filterCount } from "./filters.js";
 
 export function visibleRows() {
@@ -59,6 +60,7 @@ export function renderHome() {
     list.append(day);
   }
   $("empty").hidden = rows.length > 0;
+  renderBudgets();
   const nf = filterCount();
   $("filterBadge").textContent = nf ? `（${nf}）` : "";
   renderStatus();

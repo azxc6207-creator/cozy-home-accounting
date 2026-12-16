@@ -9,12 +9,14 @@ import { toast } from "./modules/toast.js";
 import { initFilters, renderFilterChips } from "./modules/filters.js";
 import { initHome, renderHome, renderStatus } from "./modules/home.js";
 import { initEntrySheet, openEntry } from "./modules/entry-sheet.js";
+import { initStats, renderStats } from "./modules/stats.js";
 import { initSettings, renderSettings } from "./modules/settings.js";
 
 let page = "home";
 function showPage(name) {
   page = name;
   $("page-home").hidden = name !== "home";
+  $("page-stats").hidden = name !== "stats";
   $("page-settings").hidden = name !== "settings";
   document.querySelectorAll(".nav-btn").forEach((b) => {
     const on = b.dataset.page === name; b.classList.toggle("on", on);
@@ -26,6 +28,7 @@ function showPage(name) {
 
 function rerender() {
   if (page === "home") { renderHome(); if (!$("filterPanel").hidden) renderFilterChips(); }
+  else if (page === "stats") renderStats();
   else renderSettings();
   renderStatus();
 }
@@ -41,6 +44,7 @@ async function init() {
   initHome({ openEntry, rerender });
   initFilters();
   initEntrySheet({ saved: () => {}, settingsPage: () => showPage("settings") });
+  initStats();
   initSettings();
   onChange(rerender);
   document.querySelectorAll(".nav-btn").forEach((b) => (b.onclick = () => showPage(b.dataset.page)));
