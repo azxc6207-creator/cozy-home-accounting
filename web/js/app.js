@@ -10,14 +10,14 @@ import { initFilters, renderFilterChips } from "./modules/filters.js";
 import { initHome, renderHome, renderStatus } from "./modules/home.js";
 import { initEntrySheet, openEntry } from "./modules/entry-sheet.js";
 import { initStats, renderStats } from "./modules/stats.js";
+import { initSettle, renderSettle } from "./modules/settle.js";
+import { initMemo, renderMemo } from "./modules/memo.js";
 import { initSettings, renderSettings } from "./modules/settings.js";
 
 let page = "home";
 function showPage(name) {
   page = name;
-  $("page-home").hidden = name !== "home";
-  $("page-stats").hidden = name !== "stats";
-  $("page-settings").hidden = name !== "settings";
+  ["home", "stats", "settle", "memo", "settings"].forEach((p) => { $(`page-${p}`).hidden = name !== p; });
   document.querySelectorAll(".nav-btn").forEach((b) => {
     const on = b.dataset.page === name; b.classList.toggle("on", on);
     if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
@@ -29,6 +29,8 @@ function showPage(name) {
 function rerender() {
   if (page === "home") { renderHome(); if (!$("filterPanel").hidden) renderFilterChips(); }
   else if (page === "stats") renderStats();
+  else if (page === "settle") renderSettle();
+  else if (page === "memo") renderMemo();
   else renderSettings();
   renderStatus();
 }
@@ -44,7 +46,7 @@ async function init() {
   initHome({ openEntry, rerender });
   initFilters();
   initEntrySheet({ saved: () => {}, settingsPage: () => showPage("settings") });
-  initStats();
+  initStats(); initSettle(); initMemo();
   initSettings();
   onChange(rerender);
   document.querySelectorAll(".nav-btn").forEach((b) => (b.onclick = () => showPage(b.dataset.page)));

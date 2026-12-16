@@ -39,7 +39,7 @@ export async function flush() {
       const op = S.queue[0];
       const wait = (op.notBefore || 0) - Date.now(); // 刪除要等「復原時間」過後才真的送出
       if (wait > 0) { clearTimeout(delayTimer); delayTimer = setTimeout(flush, wait + 50); break; }
-      if (!S.cfg.demo) await callApi(S.cfg, op.op, op.op === "delete" ? { id: op.id } : { row: op.row });
+      if (!S.cfg.demo) await callApi(S.cfg, op.op, op.op === "delete" ? { id: op.id } : op.op === "saveSettings" ? { settings: op.settings } : { row: op.row });
       S.queue.shift();
       await DB.removeQueue(op.qid);
       emit();

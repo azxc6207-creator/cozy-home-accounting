@@ -80,6 +80,59 @@
   </main>
 </div>
 
+<div id="page-settle" class="page" hidden>
+  <header class="topbar"><h1 class="page-title">🐾 算算帳</h1></header>
+  <main>
+    <section class="panel">
+      <h2>結帳區間</h2>
+      <div class="chips"><button type="button" class="chip" id="sThisMonth">本月</button><button type="button" class="chip" id="sLastMonth">上個月</button></div>
+      <div class="date-range">
+        <label>開始<input type="date" id="sFrom"></label>
+        <label>結束<input type="date" id="sTo"></label>
+      </div>
+      <div class="s-count" id="sCount"></div>
+      <details id="sDetailBox"><summary class="sum-btn">查看帳本明細</summary><div id="sDetail"></div></details>
+    </section>
+    <section class="panel">
+      <h2>額外項目</h2>
+      <p class="hint">不在帳本內、但要一起結帳計算的金額（例如代墊的計程車費）</p>
+      <form id="sExForm" autocomplete="off">
+        <label class="lbl" for="sExDesc">項目說明</label><input id="sExDesc" type="text" placeholder="例如：代墊的計程車費">
+        <label class="lbl" for="sExAmt">金額</label><input id="sExAmt" type="text" inputmode="decimal" placeholder="金額">
+        <div class="lbl">類型</div><div class="chips" id="sExType"></div>
+        <div class="lbl">由誰支付／收取</div><div class="chips" id="sExPayer"></div>
+        <label class="lbl" for="sExNote">備註（選填）</label><input id="sExNote" type="text">
+        <button class="btn" type="submit">加入結帳清單</button>
+      </form>
+      <div id="sExtras"></div>
+    </section>
+    <section class="panel">
+      <h2>💰 結帳計算（AA 平分）</h2>
+      <div id="sResult"></div>
+      <div class="lbl">全員同意後才能結帳</div>
+      <div id="sAgree" class="agree"></div>
+      <button class="btn primary" type="button" id="sConfirm" disabled>🤝 確認結帳</button>
+    </section>
+    <details class="panel fold-panel"><summary>📜 結帳歷史紀錄 <span id="sHistCount"></span></summary><div id="sHistory"></div></details>
+  </main>
+</div>
+
+<div id="page-memo" class="page" hidden>
+  <header class="topbar"><h1 class="page-title">📝 備忘</h1></header>
+  <main>
+    <section class="panel">
+      <h2>備忘錄</h2>
+      <form id="memoForm" class="inline-form" autocomplete="off"><input id="memoIn" type="text" placeholder="新增備忘錄" aria-label="新增備忘錄"><button class="btn" type="submit">新增</button></form>
+      <div id="memoList"></div>
+    </section>
+    <section class="panel">
+      <h2>🛒 購物清單</h2>
+      <form id="shopForm" class="inline-form" autocomplete="off"><input id="shopIn" type="text" placeholder="要買什麼？" aria-label="新增購物項目"><button class="btn" type="submit">新增</button></form>
+      <div id="shopList"></div>
+    </section>
+  </main>
+</div>
+
 <div id="page-settings" class="page" hidden>
   <header class="topbar"><h1 class="page-title">⚙️ 設定</h1></header>
   <main>
@@ -133,6 +186,8 @@
 <nav class="bottom-nav" aria-label="主要導覽">
   <button class="nav-btn on" data-page="home" aria-current="page"><span class="ic">🏠</span><span>明細</span></button>
   <button class="nav-btn" data-page="stats"><span class="ic">📊</span><span>統計</span></button>
+  <button class="nav-btn" data-page="settle"><span class="ic">🐾</span><span>算算帳</span></button>
+  <button class="nav-btn" data-page="memo"><span class="ic">📝</span><span>備忘</span></button>
   <button class="nav-btn" data-page="settings"><span class="ic">⚙️</span><span>設定</span></button>
 </nav>
 

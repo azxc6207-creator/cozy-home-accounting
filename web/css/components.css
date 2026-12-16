@@ -80,3 +80,24 @@ input[aria-invalid=true]{border-color:var(--red)}
 .date-range input{min-width:0;width:100%}
 .empty-s{color:var(--muted);padding:12px 0}
 .cmp-legend{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}
+
+/* 算算帳／備忘 */
+.icon-btn{min-width:44px}
+.s-count{margin:8px 0;font-weight:700}
+.sum-btn{min-height:44px;display:flex;align-items:center;color:var(--orange-d);font-weight:800;cursor:pointer}
+.s-line{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.s-line>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.s-total{font-weight:800;color:var(--orange-d);margin:6px 0}
+.s-member{display:flex;justify-content:space-between;gap:8px;padding:5px 0;font-size:15px}
+.inc{color:var(--green)}.exp{color:var(--red)}
+.agree{display:grid;gap:4px;margin-bottom:10px}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px}
+.check input{width:24px;height:24px;accent-color:var(--orange)}
+#sConfirm:disabled{opacity:.45}
+.hist{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}
+.hist-t{font-weight:800}.hist-s{font-size:13px;color:var(--muted);margin:2px 0}.hist-sum{color:var(--orange-d);font-weight:800;margin:4px 0}
+.inline-form{display:flex;gap:8px;margin:8px 0}.inline-form input{flex:1;min-width:0}.inline-form .btn{flex:none;min-width:64px}
+.memo-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.memo-t{flex:1;min-width:0;overflow-wrap:anywhere}
+#sExForm .btn{width:100%;margin-top:12px}
+#sConfirm{width:100%}
