@@ -1,4 +1,5 @@
 // 設定頁：雲端連線、設定代碼、成員與分類（唯讀）、版本與更新
+import { validateUrl } from "../google-sheets.js";
 import { S, connected, emit } from "../state.js";
 import { $, chipGroup, todayStr, pad } from "../utils.js";
 import { DB } from "../database.js";
@@ -47,14 +48,16 @@ export function initSettings() {
   $("setup").onsubmit = async (e) => {
     e.preventDefault();
     const url = $("cfgUrl").value.trim(), key = $("cfgKey").value;
-    if (!/^https?:\/\//.test(url) || !key) { toast("請填入完整網址與密碼"); return; }
+    if (!url || !key) { toast("請填入完整網址與密碼"); return; }
+    const v = validateUrl(url);
+    if (!v.ok) { S.error = v.message; emit(); toast(v.message, { ms: 6000 }); return; }
     const wasDemo = S.cfg.demo;
     if (wasDemo) await resetLocalData([]);
     S.cfg = { url, key, demo: false }; S.error = "";
     await DB.setMeta("cfg", S.cfg);
     emit(); toast("連線中…", { ms: 1500 });
     await refresh(); await flush();
-    toast(S.error ? "連線失敗，請檢查網址與密碼" : `已連線，載入 ${S.rows.length} 筆資料`);
+    toast(S.error ? `連線失敗：${S.error}` : `已連線，載入 ${S.rows.length} 筆資料`);
   };
   $("syncNow").onclick = async () => { if (!connected()) { toast("尚未連線"); return; } await flush(); await refresh(); toast(S.error || "已同步"); };
   $("cfgDemo").onclick = async () => {

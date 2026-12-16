@@ -6,32 +6,51 @@
  *   設定存在 ID = "SYS_SETTINGS" 的那一列，備註欄放 JSON。
  * 只用「單列」操作（新增／修改／刪除一列），並用鎖避免兩人同時存檔互相覆蓋。
  *
+ * 註：檔案最上方的 @OnlyCurrentDoc 要保留，這樣授權只涵蓋這一份試算表。
+ *
  * 部署：把這份程式貼到試算表的「擴充功能 → Apps Script」，
  *   1) 專案設定 → 指令碼屬性 → 新增 API_KEY = 你自訂的密碼
+ *   ※ 貼上時第一行必須是 /** 開頭的註解，不能有檔名或其他文字，否則會出現「ReferenceError: web is not defined」
  *   2) 部署 → 新增部署作業 → 類型「網頁應用程式」→ 執行身分「我」→ 存取權「所有人」→ 複製 /exec 網址
  */
 var COLS = ["ID", "日期", "類型", "類別", "項目", "金額", "記帳人", "備註", "結帳狀態", "結帳單號", "已同意人", "專案"];
+
+function safeEq_(a, b) { // 固定時間比較，避免從回應時間猜密碼
+  a = String(a || ""); b = String(b || "");
+  var d = a.length ^ b.length;
+  for (var i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  return d === 0;
+}
 
 function doPost(e) {
   var p;
   try { p = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: "bad_request" }); }
   var key = PropertiesService.getScriptProperties().getProperty("API_KEY");
-  if (!key || p.key !== key) return out_({ ok: false, error: "unauthorized" });
+  if (!key || !p || !safeEq_(p.key, key)) {
+    Utilities.sleep(2000); // 密碼錯誤時延遲回應，讓暴力猜密碼變得很慢（不鎖帳號，避免被別人故意鎖死你）
+    return out_({ ok: false, error: "unauthorized" });
+  }
   var lock = LockService.getScriptLock();
   try { lock.waitLock(20000); } catch (err) { return out_({ ok: false, error: "busy" }); }
   try {
-    var sh = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
-    ensureHeader_(sh);
+    var sh;
+    try { sh = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0]; ensureHeader_(sh); }
+    catch (err) { console.error("sheet_open: " + err); return out_({ ok: false, error: "sheet_read_failed" }); }
     switch (p.action) {
-      case "load": return out_(load_(sh));
-      case "add": return out_(add_(sh, p.row));
-      case "update": return out_(update_(sh, p.row));
-      case "delete": return out_(delete_(sh, p.id));
-      case "saveSettings": return out_(saveSettings_(sh, p.settings));
+      case "load":
+        try { return out_(load_(sh)); } catch (err) { console.error("load: " + err); return out_({ ok: false, error: "sheet_read_failed" }); }
+      case "add": case "update": case "delete": case "saveSettings":
+        try {
+          if (p.action === "add") return out_(add_(sh, p.row));
+          if (p.action === "update") return out_(update_(sh, p.row));
+          if (p.action === "delete") return out_(delete_(sh, p.id));
+          return out_(saveSettings_(sh, p.settings));
+        } catch (err) { console.error(p.action + ": " + err); return out_({ ok: false, error: "sheet_write_failed" }); }
       default: return out_({ ok: false, error: "unknown_action" });
     }
   } catch (err) {
-    return out_({ ok: false, error: String(err) });
+    console.error("server_error: " + err); // 詳細原因只留在 Apps Script 的「執行項目」，不回傳給前端
+    return out_({ ok: false, error: "server_error" });
   } finally { lock.releaseLock(); }
 }
 
