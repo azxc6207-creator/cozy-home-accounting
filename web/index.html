@@ -168,11 +168,9 @@
     </section>
 
     <section class="panel">
-      <h2>目前的成員與分類</h2>
-      <div class="lbl">成員</div><div class="chips static" id="setMembers"></div>
-      <div class="lbl">支出分類</div><div class="chips static" id="setExp"></div>
-      <div class="lbl">收入分類</div><div class="chips static" id="setInc"></div>
-      <p class="hint">這些來自你的 Google 試算表設定列。目前版本先唯讀；要修改請先用舊版 Streamlit。</p>
+      <h2>管理</h2>
+      <p class="hint">成員、分類、預算、專案、固定收支、儲蓄目標。修改會同步到 Google 試算表的設定列；刪除成員或分類不會改動已記的帳。</p>
+      <div id="manage"></div>
     </section>
 
     <section class="panel">
@@ -206,6 +204,7 @@
     <div class="chips" id="sMember"></div>
     <div class="lbl">分類</div>
     <div class="chips" id="sCat"></div>
+    <div id="sProjWrap" hidden><div class="lbl">專案（選填）</div><div class="chips" id="sProj"></div></div>
     <label class="lbl" for="fItem">項目</label>
     <input id="fItem" type="text" enterkeyhint="next" placeholder="例如：晚餐" maxlength="60">
     <label class="lbl" for="fAmt">金額（可打算式，或說「1加1」）</label>

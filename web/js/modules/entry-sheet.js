@@ -8,7 +8,7 @@ import { toast } from "./toast.js";
 import { DB } from "../database.js";
 
 let editing = null;
-let form = { type: "支出", member: "", cat: "" };
+let form = { type: "支出", member: "", cat: "", proj: "" };
 let onSaved = () => {};
 let goSettings = () => {};
 
@@ -17,6 +17,9 @@ const catsFor = (type) => (type === "收入" ? S.settings.income_categories : S.
 function renderChips() {
   chipGroup($("sMember"), S.settings.members, form.member, (v) => { form.member = v; renderChips(); });
   chipGroup($("sCat"), catsFor(form.type), form.cat, (v) => { form.cat = v; renderChips(); });
+  const projs = (S.rawSettings.projects || []).filter((p) => p && p !== "無");
+  $("sProjWrap").hidden = !projs.length;
+  if (projs.length) chipGroup($("sProj"), projs, form.proj, (v) => { form.proj = v === form.proj ? "" : v; renderChips(); }, "無");
   [...$("typeSeg").children].forEach((b) => { const on = b.dataset.v === form.type; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); });
 }
 
@@ -25,8 +28,8 @@ export async function openEntry(row) {
   editing = row || null;
   const last = await DB.getMeta("lastMember", "");
   form = row
-    ? { type: row["類型"], member: row["記帳人"], cat: row["類別"] }
-    : { type: "支出", member: S.settings.members.includes(last) ? last : S.settings.members[0], cat: S.settings.expense_categories[0] };
+    ? { type: row["類型"], member: row["記帳人"], cat: row["類別"], proj: row["專案"] === "無" ? "" : row["專案"] || "" }
+    : { type: "支出", member: S.settings.members.includes(last) ? last : S.settings.members[0], cat: S.settings.expense_categories[0], proj: "" };
   $("sheetTitle").textContent = row ? "✏️ 編輯紀錄" : "記一筆";
   $("fDate").value = row ? row["日期"] : todayStr();
   $("fItem").value = row ? row["項目"] : "";
@@ -62,7 +65,8 @@ async function save(ev) {
     "日期": $("fDate").value || todayStr(), "類型": form.type, "類別": form.cat,
     "項目": $("fItem").value.trim() || "未填寫", "金額": amt, "記帳人": form.member, "備註": $("fNote").value.trim(),
   });
-  if (!editing) { row["結帳狀態"] = "未結帳"; row["專案"] = ""; }
+  row["專案"] = form.proj;
+  if (!editing) row["結帳狀態"] = "未結帳";
   DB.setMeta("lastMember", form.member);
   const isEdit = !!editing;
   if (row["日期"].slice(0, 7) !== S.month) S.month = row["日期"].slice(0, 7); // 記到別的月份時，自動切到那個月

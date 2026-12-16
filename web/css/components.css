@@ -101,3 +101,15 @@ input[aria-invalid=true]{border-color:var(--red)}
 .memo-t{flex:1;min-width:0;overflow-wrap:anywhere}
 #sExForm .btn{width:100%;margin-top:12px}
 #sConfirm{width:100%}
+
+/* 管理區 */
+.mg{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:#fff;padding:0 12px}
+.mg>summary{min-height:48px;display:flex;align-items:center;font-weight:800;cursor:pointer}
+.mg[open]{padding-bottom:12px}
+.sub{display:block;color:var(--muted);font-size:13px}
+.bud-edit{display:flex;align-items:center;gap:10px;margin:6px 0}
+.bud-edit span{flex:1;min-width:0;overflow-wrap:anywhere}
+.bud-edit input{width:110px;flex:none;text-align:right}
+.icon-in{width:64px!important;flex:none!important;text-align:center}
+.ft-form{display:grid;gap:4px;margin-top:10px}
+.ft-form .btn{margin-top:10px;width:100%}

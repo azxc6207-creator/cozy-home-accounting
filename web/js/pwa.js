@@ -13,8 +13,10 @@ export async function initPwa({ onUpdateReady }) {
     const w = registration.installing; if (!w) return;
     w.addEventListener("statechange", () => { if (w.state === "installed" && navigator.serviceWorker.controller) offer(w); });
   });
+  // 第一次安裝時 Service Worker 接管頁面也會觸發 controllerchange，那時不能重新整理（使用者可能正在輸入網址與密碼）；只有「更新」才重新整理
+  const hadController = !!navigator.serviceWorker.controller;
   let reloaded = false;
-  navigator.serviceWorker.addEventListener("controllerchange", () => { if (reloaded) return; reloaded = true; location.reload(); });
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (reloaded || !hadController) return; reloaded = true; location.reload(); });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") registration.update().catch(() => {}); });
   return registration;
 }

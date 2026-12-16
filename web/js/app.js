@@ -10,6 +10,7 @@ import { initFilters, renderFilterChips } from "./modules/filters.js";
 import { initHome, renderHome, renderStatus } from "./modules/home.js";
 import { initEntrySheet, openEntry } from "./modules/entry-sheet.js";
 import { initStats, renderStats } from "./modules/stats.js";
+import { runFixed } from "./modules/fixed.js";
 import { initSettle, renderSettle } from "./modules/settle.js";
 import { initMemo, renderMemo } from "./modules/memo.js";
 import { initSettings, renderSettings } from "./modules/settings.js";
@@ -35,6 +36,15 @@ function rerender() {
   renderStatus();
 }
 
+// 同步一輪：先送出待同步項目 → 讀取雲端 → 讀取成功且沒有待同步項目時，才檢查固定收支（避免用過期的本機資料重複記帳）
+async function syncAll() {
+  await flush(); await refresh();
+  if (connected() && !S.cfg.demo && !S.error && !S.queue.length) {
+    const n = await runFixed();
+    if (n) toast(`🔄 已自動記入 ${n} 筆固定收支`);
+  }
+}
+
 async function init() {
   const { persistent } = await DB.init();
   S.persistent = persistent;
@@ -52,10 +62,10 @@ async function init() {
   document.querySelectorAll(".nav-btn").forEach((b) => (b.onclick = () => showPage(b.dataset.page)));
 
   showPage(connected() ? "home" : "settings");
-  if (connected()) { await flush(); refresh(); }
+  if (connected()) syncAll();
 
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { flush(); refresh(); } });
-  window.addEventListener("online", () => { flush(); refresh(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && connected()) syncAll(); });
+  window.addEventListener("online", () => { if (connected()) syncAll(); });
 
   initPwa({ onUpdateReady: (apply) => toast("有新版本可以使用", { action: apply, actionLabel: "更新", ms: 60000 }) });
 }

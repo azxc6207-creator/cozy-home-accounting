@@ -1,5 +1,5 @@
 // 全域設定與常數（不含任何密碼；網址與密碼只存在使用者手機的 IndexedDB）
-export const APP_VERSION = "1.2.0";
+export const APP_VERSION = "1.3.0";
 
 // 與原本 Streamlit 版、Google 試算表完全相同的欄位順序，不可更動
 export const COLS = ["ID", "日期", "類型", "類別", "項目", "金額", "記帳人", "備註", "結帳狀態", "結帳單號", "已同意人", "專案"];

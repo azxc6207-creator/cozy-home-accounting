@@ -7,6 +7,7 @@ import { flush, refresh } from "../sync.js";
 import { APP_VERSION, COLS } from "../config.js";
 import { checkForUpdate } from "../pwa.js";
 import { toast } from "./toast.js";
+import { renderManage } from "./manage.js";
 
 const isStandalone = () => window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
 
@@ -17,9 +18,7 @@ export function renderSettings() {
     : "尚未連線。請填入 Apps Script 網址與密碼（設定方法見 web/README.md）。";
   if (document.activeElement !== $("cfgUrl")) $("cfgUrl").value = S.cfg.url || "";
   if (document.activeElement !== $("cfgKey")) $("cfgKey").value = S.cfg.key || "";
-  chipGroup($("setMembers"), S.settings.members, "", () => {});
-  chipGroup($("setExp"), S.settings.expense_categories, "", () => {});
-  chipGroup($("setInc"), S.settings.income_categories, "", () => {});
+  renderManage();
   DB.getMeta("lastSync", 0).then((t) => {
     const last = t ? new Date(t) : null;
     $("aboutInfo").textContent =
