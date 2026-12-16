@@ -30,6 +30,7 @@ function doPost(e) {
     Utilities.sleep(2000); // 密碼錯誤時延遲回應，讓暴力猜密碼變得很慢（不鎖帳號，避免被別人故意鎖死你）
     return out_({ ok: false, error: "unauthorized" });
   }
+  if (p.action === "notify") return out_(notify_(p.message));
   var lock = LockService.getScriptLock();
   try { lock.waitLock(20000); } catch (err) { return out_({ ok: false, error: "busy" }); }
   try {
@@ -52,6 +53,23 @@ function doPost(e) {
     console.error("server_error: " + err); // 詳細原因只留在 Apps Script 的「執行項目」，不回傳給前端
     return out_({ ok: false, error: "server_error" });
   } finally { lock.releaseLock(); }
+}
+
+// LINE 記帳通知：LINE 的 Channel access token 存在「專案設定 → 指令碼屬性 → LINE_TOKEN」，不會出現在網頁程式或 GitHub。
+// 沒設定 token 或 LINE 回應失敗都回 ok（附說明），不會卡住前端的同步佇列。
+function notify_(message) {
+  var token = PropertiesService.getScriptProperties().getProperty("LINE_TOKEN");
+  if (!token) return { ok: true, skipped: "no_token" };
+  var text = String(message || "").slice(0, 500);
+  if (!text) return { ok: true, skipped: "empty" };
+  try {
+    var res = UrlFetchApp.fetch("https://api.line.me/v2/bot/message/broadcast", {
+      method: "post", contentType: "application/json", headers: { Authorization: "Bearer " + token },
+      payload: JSON.stringify({ messages: [{ type: "text", text: text }] }), muteHttpExceptions: true
+    });
+    var code = res.getResponseCode();
+    return { ok: true, sent: code === 200, status: code };
+  } catch (err) { console.error("notify: " + err); return { ok: true, skipped: "fetch_failed" }; }
 }
 
 // 瀏覽器直接開網址時的說明（不洩漏資料）

@@ -5,6 +5,7 @@ import { COLS, DELETE_UNDO_MS } from "../config.js";
 import { parseAmount } from "../math.js";
 import { addRecord, updateRecord, removeRecord } from "./records.js";
 import { toast } from "./toast.js";
+import { enqueue } from "../sync.js";
 import { DB } from "../database.js";
 
 let editing = null;
@@ -23,17 +24,18 @@ function renderChips() {
   [...$("typeSeg").children].forEach((b) => { const on = b.dataset.v === form.type; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); });
 }
 
-export async function openEntry(row) {
+export async function openEntry(row, prefill = null) {
   if (!connected()) { goSettings(); toast("請先到「設定」連線，或選擇示範模式"); return; }
   editing = row || null;
   const last = await DB.getMeta("lastMember", "");
   form = row
     ? { type: row["類型"], member: row["記帳人"], cat: row["類別"], proj: row["專案"] === "無" ? "" : row["專案"] || "" }
     : { type: "支出", member: S.settings.members.includes(last) ? last : S.settings.members[0], cat: S.settings.expense_categories[0], proj: "" };
-  $("sheetTitle").textContent = row ? "✏️ 編輯紀錄" : "記一筆";
-  $("fDate").value = row ? row["日期"] : todayStr();
-  $("fItem").value = row ? row["項目"] : "";
-  $("fAmt").value = row ? String(row["金額"]) : "";
+  if (prefill) form = { type: prefill.type, member: prefill.payer, cat: prefill.category, proj: "" };
+  $("sheetTitle").textContent = row ? "✏️ 編輯紀錄" : prefill ? "🎤 確認這筆" : "記一筆";
+  $("fDate").value = row ? row["日期"] : prefill ? prefill.date : todayStr();
+  $("fItem").value = row ? row["項目"] : prefill ? prefill.item : "";
+  $("fAmt").value = row ? String(row["金額"]) : prefill && prefill.amount ? String(prefill.amount) : "";
   $("fNote").value = row ? row["備註"] : "";
   $("sDelete").hidden = !row;
   setAmtError("");
@@ -41,7 +43,8 @@ export async function openEntry(row) {
   renderChips();
   $("sheetWrap").hidden = false;
   document.body.classList.add("modal-open");
-  if (!row) setTimeout(() => $("fAmt").focus(), 60);
+  if (prefill && prefill.notes && prefill.notes.length) { setAmtError(`⚠️ ${prefill.notes.join("；")}`); }
+  if (!row && !(prefill && prefill.amount)) setTimeout(() => $("fAmt").focus(), 60);
 }
 
 export function closeEntry() { $("sheetWrap").hidden = true; document.body.classList.remove("modal-open"); editing = null; }
@@ -73,6 +76,10 @@ async function save(ev) {
   closeEntry();
   toast(isEdit ? "已儲存修改" : "🎉 已新增");
   await (isEdit ? updateRecord(row) : addRecord(row));
+  if (!isEdit && S.rawSettings.line_notify_enabled && !S.cfg.demo) {
+    const icon = row["類型"] === "收入" ? "✨" : "💸";
+    await enqueue({ op: "notify", message: `${icon} ${row["記帳人"]} 新增了一筆${row["類型"]}\n${row["類別"]}｜${row["項目"]}\n金額：$${Math.round(row["金額"]).toLocaleString("en-US")}` });
+  }
   onSaved();
 }
 

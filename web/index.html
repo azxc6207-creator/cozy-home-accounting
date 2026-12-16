@@ -38,6 +38,15 @@
       <div class="card"><div class="k">結餘</div><div class="v" id="sumBal">0</div></div>
     </section>
 
+    <details class="panel fold-panel" id="voiceBox">
+      <summary>🎤 語音／文字快速記帳</summary>
+      <form id="voiceForm" class="inline-form" autocomplete="off">
+        <input id="voiceIn" type="text" enterkeyhint="go" placeholder="例如：今天鼠寶支付晚餐100元" aria-label="說一句話或打一句話">
+        <button class="btn" type="submit">解析</button>
+      </form>
+      <p class="hint">語音：點輸入框後按 iPhone 鍵盤右下角的麥克風聽寫。解析後會開啟記帳表單讓你確認，不會直接寫入。</p>
+    </details>
+
     <div id="budgets"></div>
 
     <section class="filters">

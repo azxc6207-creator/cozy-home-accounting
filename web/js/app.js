@@ -11,6 +11,7 @@ import { initHome, renderHome, renderStatus } from "./modules/home.js";
 import { initEntrySheet, openEntry } from "./modules/entry-sheet.js";
 import { initStats, renderStats } from "./modules/stats.js";
 import { runFixed } from "./modules/fixed.js";
+import { parseVoiceText } from "./modules/voice.js";
 import { initSettle, renderSettle } from "./modules/settle.js";
 import { initMemo, renderMemo } from "./modules/memo.js";
 import { initSettings, renderSettings } from "./modules/settings.js";
@@ -45,6 +46,14 @@ async function syncAll() {
   }
 }
 
+function startVoice(text) {
+  const t = String(text || "").trim(); if (!t) return;
+  if (!connected()) { showPage("settings"); toast("請先連線，再使用快速記帳"); return; }
+  const p = parseVoiceText(t, S.settings.members, S.settings.expense_categories, S.settings.income_categories);
+  if (p.date.slice(0, 7) !== S.month) { S.month = p.date.slice(0, 7); }
+  showPage("home"); openEntry(null, p);
+}
+
 async function init() {
   const { persistent } = await DB.init();
   S.persistent = persistent;
@@ -62,6 +71,10 @@ async function init() {
   document.querySelectorAll(".nav-btn").forEach((b) => (b.onclick = () => showPage(b.dataset.page)));
 
   showPage(connected() ? "home" : "settings");
+  $("voiceForm").onsubmit = (e) => { e.preventDefault(); const v = $("voiceIn").value; $("voiceIn").value = ""; startVoice(v); };
+  // Siri 捷徑：開啟「…/web/?voice=今天鼠寶午餐100元」會直接解析並開啟確認表單
+  const vq = new URLSearchParams(location.search).get("voice");
+  if (vq) { history.replaceState(null, "", location.pathname); startVoice(vq); }
   if (connected()) syncAll();
 
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && connected()) syncAll(); });

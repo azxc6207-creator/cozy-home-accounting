@@ -5,6 +5,7 @@ import { $, el, fmt, chipGroup, todayStr } from "../utils.js";
 import { parseAmount } from "../math.js";
 import { saveSettings } from "../settings-store.js";
 import { toast } from "./toast.js";
+import { callApi } from "../google-sheets.js";
 
 const g = (k) => S.rawSettings[k];
 const members = () => S.settings.members || [];
@@ -97,6 +98,24 @@ function goalForm() {
   return f;
 }
 
+function lineBox() {
+  const on = !!g("line_notify_enabled");
+  const t = el("label", { class: "check" }, el("input", { type: "checkbox", id: "lineToggle" }), el("span", { text: "新增帳目時發 LINE 通知" }));
+  t.querySelector("input").checked = on;
+  t.querySelector("input").onchange = (e) => saveSettings({ line_notify_enabled: e.target.checked });
+  const test = el("button", { type: "button", class: "btn", id: "lineTest", text: "發送測試通知" });
+  test.onclick = async () => {
+    if (S.cfg.demo) { toast("示範模式不會發送"); return; }
+    test.disabled = true;
+    try {
+      const r = await callApi(S.cfg, "notify", { message: "✅ 這是一則測試通知，收到代表設定成功！" });
+      toast(r.sent ? "已送出，請到 LINE 確認" : r.skipped === "no_token" ? "Apps Script 還沒設定 LINE_TOKEN（見 README）" : `LINE 沒有收下（狀態 ${r.status || r.skipped || "未知"}），請確認 token`, { ms: 5000 });
+    } catch (e) { toast(e.message, { ms: 5000 }); }
+    test.disabled = false;
+  };
+  return el("div", {}, t, test, el("p", { class: "hint", text: "LINE 的 Channel access token 要放在 Apps Script「專案設定 → 指令碼屬性」，名稱 LINE_TOKEN，不會經過 App 或 GitHub。第一次使用需要在 Apps Script 重新部署並授權「連線到外部服務」。" }));
+}
+
 function memberForm() {
   const icon = el("input", { type: "text", value: "🐱", "aria-label": "圖示", class: "icon-in" });
   return addForm("成員名稱", (v) => { const n = `${icon.value.trim()} ${v}`.trim(); if (members().includes(n)) { toast("已經有這個成員了"); return; } saveSettings({ members: [...members(), n] }); }, icon);
@@ -135,5 +154,6 @@ export function renderManage() {
     fold("pj", `🎯 專案標籤（${projs.filter((p) => p !== "無").length}）`, pj),
     fold("ft", `📅 固定收支自動記帳（${fts.length}）`, ft),
     fold("gl", `🐷 儲蓄／收入目標（${goals.length}）`, gl),
+    fold("line", "💬 LINE 通知", lineBox()),
   );
 }
