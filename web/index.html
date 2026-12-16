@@ -183,6 +183,14 @@
     </section>
 
     <section class="panel">
+      <h2>備份與匯入</h2>
+      <p class="hint">JSON 含帳目與設定，建議定期備份。匯入只會補上目前沒有的紀錄（以 ID 判斷），不會覆蓋或刪除現有資料。</p>
+      <div class="btn-row"><button class="btn" type="button" id="bkJson">匯出 JSON（完整）</button><button class="btn" type="button" id="bkCsv">匯出 CSV（Excel）</button></div>
+      <label class="btn file-btn" for="bkFile">匯入 JSON／CSV</label><input type="file" id="bkFile" accept=".json,.csv,application/json,text/csv" hidden>
+      <div class="hint" id="bkMsg"></div>
+    </section>
+
+    <section class="panel">
       <h2>關於</h2>
       <p class="hint" id="aboutInfo"></p>
       <div class="row-actions"><button type="button" class="btn" id="checkUpdate">檢查更新</button></div>

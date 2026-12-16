@@ -7,6 +7,7 @@ import { flush, refresh } from "../sync.js";
 import { APP_VERSION, COLS } from "../config.js";
 import { checkForUpdate } from "../pwa.js";
 import { toast } from "./toast.js";
+import { exportJson, exportCsv, importText } from "../backup.js";
 import { renderManage } from "./manage.js";
 
 const isStandalone = () => window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
@@ -44,6 +45,16 @@ async function resetLocalData(rows) {
 }
 
 export function initSettings() {
+  $("bkJson").onclick = async () => { const r = await exportJson(); if (r !== "cancel") toast("已匯出 JSON"); };
+  $("bkCsv").onclick = async () => { const r = await exportCsv(); if (r !== "cancel") toast("已匯出 CSV"); };
+  $("bkFile").onchange = async (e) => {
+    const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    try {
+      const r = await importText(await f.text(), f.name);
+      const m = `匯入完成：新增 ${r.added} 筆，已存在略過 ${r.skipped} 筆${r.invalid ? `，格式不符略過 ${r.invalid} 筆` : ""}`;
+      $("bkMsg").textContent = m; toast(m, { ms: 5000 });
+    } catch (err) { $("bkMsg").textContent = `匯入失敗：${err.message}`; toast("匯入失敗，檔案格式不對"); }
+  };
   $("setup").onsubmit = async (e) => {
     e.preventDefault();
     const url = $("cfgUrl").value.trim(), key = $("cfgKey").value;

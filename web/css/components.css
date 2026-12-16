@@ -113,3 +113,5 @@ input[aria-invalid=true]{border-color:var(--red)}
 .icon-in{width:64px!important;flex:none!important;text-align:center}
 .ft-form{display:grid;gap:4px;margin-top:10px}
 .ft-form .btn{margin-top:10px;width:100%}
+.btn-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:8px 0}
+.file-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;cursor:pointer;margin-top:4px}
