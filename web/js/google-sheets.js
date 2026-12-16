@@ -18,10 +18,12 @@ export async function callApi(cfg, action, payload = {}) {
       body: JSON.stringify({ key: cfg.key, action, ...payload }),
     });
   } catch (e) {
-    throw new ApiError(e.name === "AbortError" ? "連線逾時" : "網路連線失敗");
+    throw new ApiError(e.name === "AbortError"
+      ? "連線逾時（Apps Script 回應太慢，稍後再試）"
+      : "連不到 Apps Script：請確認網址是「部署」後的 /exec 網址，且部署設定的「誰可以存取」是「所有人」");
   } finally { clearTimeout(timer); }
   let json;
-  try { json = await res.json(); } catch (e) { throw new ApiError("伺服器回應格式不正確（網址是否以 /exec 結尾？）", { fatal: true }); }
-  if (!json.ok) throw new ApiError(json.error || "伺服器錯誤", { fatal: json.error === "unauthorized" });
+  try { json = await res.json(); } catch (e) { throw new ApiError("Apps Script 回傳的不是資料：多半是網址不是 /exec 結尾，或「誰可以存取」不是「所有人」"); }
+  if (!json.ok) throw new ApiError(json.error === "unauthorized" ? "密碼不正確" : `Apps Script 回報錯誤：${json.error || "未知"}`, { fatal: json.error === "unauthorized" });
   return json;
 }

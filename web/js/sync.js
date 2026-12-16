@@ -67,7 +67,7 @@ export async function refresh() {
     await DB.setMeta("lastSync", Date.now());
     S.error = "";
   } catch (e) {
-    S.error = e.fatal ? "密碼不正確，請到「設定」重新輸入" : "讀取雲端失敗，先顯示上次的資料";
+    S.error = e.fatal ? "密碼不正確，請到「設定」重新輸入" : `讀取雲端失敗（${e.message}），先顯示上次的資料`;
   }
   emit();
 }
