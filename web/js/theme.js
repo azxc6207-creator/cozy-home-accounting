@@ -8,7 +8,7 @@ export const DEFAULT_THEME = "sakura";
 export const THEMES = [
   { id: "sakura", name: "櫻花日系", sub: "柔粉奶油・花瓣飄落", sw: ["#FFF3E8", "#D98282", "#EBC4B5"], decor: "petal",
     pal: ["#D98282", "#EBA98F", "#71946B", "#E9C6A0", "#8B6550", "#B7C9A0", "#F0B6B8", "#C99AA8", "#9AB4C8", "#B89A82"] },
-  { id: "sky", name: "天空藍貓咪", sub: "清新療癒・貓咪搖尾巴", sw: ["#EAF3FB", "#7DAED2", "#BDD6EA"], decor: "cloud",
+  { id: "sky", name: "天空藍貓咪", sub: "清新療癒・小屋與貓咪", sw: ["#EAF3FB", "#7DAED2", "#BDD6EA"], decor: "none",
     pal: ["#7DAED2", "#D58A9B", "#7FA7C2", "#8A89B8", "#A8C8E0", "#E3B7A0", "#9CC5B5", "#C6A6C9", "#5E8DB0", "#B9CBD8"] },
   { id: "green", name: "奶油綠木質", sub: "自然生活・落葉與金色小點", sw: ["#F7F4DF", "#8B9B62", "#C9D2A2"], decor: "leaf",
     pal: ["#8B9B62", "#C17B43", "#7B9A55", "#D9A441", "#746E53", "#A9B57A", "#B88B5A", "#6F8F6B", "#C9D2A2", "#8C6F4E"] },
@@ -32,6 +32,9 @@ const LAV = (c) => `<svg viewBox="0 0 24 24"><path d="M12 23V9" stroke="#8AA58C"
 const SNOW = `<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="#fff"/></svg>`;
 const CLOUD = `<svg viewBox="0 0 120 50"><path d="M20 44c-10 0-16-6-16-13s7-13 15-12c2-9 10-15 20-15 10 0 17 6 19 14 10-3 20 4 20 13 0 8-7 13-15 13z" fill="#fff"/></svg>`;
 
+// 有背景圖的主題：圖片已含花枝／貓咪等插圖，所以不再疊向量裝飾，只保留飄落動畫（天空藍的圖已有雲，不再加雲）
+const IMG_THEMES = new Set(["sakura", "sky", "green", "lavender", "mist"]);
+
 const DECOR = {
   petal: { n: 14, make: (i) => PETAL(["#F4B6B6", "#F8CBC8", "#EFA3A8", "#FBD9D2"][i % 4]), cls: "fl" },
   leaf: { n: 11, make: (i) => LEAF(["#9DB56B", "#C9A04A", "#B7C47F", "#C98B52"][i % 4]), cls: "fl" },
@@ -46,6 +49,7 @@ const rnd = (i, k) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.545
 function buildDecor(kind) {
   const box = document.getElementById("bgAnim"); if (!box) return;
   if (!box.dataset.classic) box.dataset.classic = box.innerHTML;
+  if (kind === "none") { box.innerHTML = ""; document.getElementById("cornerArt")?.remove(); return; }
   if (kind === "classic") { box.innerHTML = box.dataset.classic; document.getElementById("cornerArt")?.remove(); return; }
   const d = DECOR[kind]; let html = "";
   for (let i = 0; i < d.n; i++) {
@@ -55,7 +59,7 @@ function buildDecor(kind) {
   box.innerHTML = html;
   // 左下花枝放在內容上層（不攔截點擊），才不會被卡片蓋住
   document.getElementById("cornerArt")?.remove();
-  if (kind === "petal") { const c = document.createElement("div"); c.id = "cornerArt"; c.className = "corner"; c.setAttribute("aria-hidden", "true"); c.innerHTML = ART_BL; document.body.append(c); }
+  if (false) { const c = document.createElement("div"); c.id = "cornerArt"; c.className = "corner"; c.setAttribute("aria-hidden", "true"); c.innerHTML = ART_BL; document.body.append(c); }
 }
 
 // 頂部列右側的小裝飾（不攔截點擊，不影響版面）
@@ -74,7 +78,7 @@ const TOP = { sakura: ART_TR, sky: CAT, green: SPRIG, lavender: LSPRIG, mist: FL
 function buildTop(id) {
   document.querySelectorAll(".topbar").forEach((t) => {
     t.querySelector(".tdeco")?.remove();
-    if (!TOP[id]) return;
+    if (!TOP[id] || IMG_THEMES.has(id)) return;
     const d = document.createElement("div"); d.className = "tdeco"; d.setAttribute("aria-hidden", "true"); d.innerHTML = TOP[id]; t.append(d);
   });
 }
@@ -87,8 +91,22 @@ function ensureDefs() {
   s.innerHTML = DEFS; document.body.prepend(s);
 }
 
+// 捲動狀態：決定頂部列／導覽列何時透明（背景圖主題用）
+function track() {
+  const de = document.documentElement, y = window.scrollY;
+  de.classList.toggle("is-scrolled", y > 6);
+  de.classList.toggle("is-end", y + window.innerHeight >= de.scrollHeight - 100);
+}
+let tracking = false;
+function startTrack() {
+  if (tracking) return; tracking = true;
+  window.addEventListener("scroll", track, { passive: true }); window.addEventListener("resize", track);
+  if (window.ResizeObserver) new ResizeObserver(track).observe(document.body);
+  track();
+}
+
 export function applyTheme(id, { save = false } = {}) {
-  ensureDefs();
+  ensureDefs(); startTrack();
   const t = THEMES.find((x) => x.id === id) || THEMES[0];
   document.documentElement.dataset.theme = t.id;
   const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = t.sw[0];
