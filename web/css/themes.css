@@ -19,7 +19,7 @@
   --nav-bg:rgba(255,249,242,.92); --top-bg:rgba(255,243,232,.9); --outer:#F3E3D3;
   --radius:22px; --shadow:0 8px 22px rgba(217,130,130,.14);
 }
-[data-theme="sakura"] .bg-anim{background:url("../assets/themes/sakura-top.webp") center top/100% auto no-repeat,url("../assets/themes/sakura-bot.webp") center calc(100% - var(--art-lift)) /100% auto no-repeat,url("../assets/themes/sakura-mid.webp") center/100% 100% no-repeat,#FEECE5}
+[data-theme="sakura"] .bg-anim{background:url("../assets/themes/sakura-mid.webp") center/100% 100% no-repeat,#FEECE5}
 [data-theme="sakura"] .panel h2::after{content:"🌸";font-size:.75em;margin-left:6px}
 [data-theme="sakura"] .nav-btn.on{background:var(--soft2);border-radius:22px}
 [data-theme="sakura"] .bottom-nav{border-top:none;box-shadow:0 -8px 24px rgba(217,130,130,.12)}
@@ -36,7 +36,7 @@
   --nav-bg:rgba(248,251,255,.93); --top-bg:rgba(234,243,251,.9); --outer:#DCEAF6;
   --radius:18px; --shadow:0 4px 0 rgba(125,174,210,.2);
 }
-[data-theme="sky"] .bg-anim{background:url("../assets/themes/sky-top.webp") center top/100% auto no-repeat,url("../assets/themes/sky-bot.webp") center calc(100% - var(--art-lift)) /100% auto no-repeat,url("../assets/themes/sky-mid.webp") center/100% 100% no-repeat,#E6F0FD}
+[data-theme="sky"] .bg-anim{background:url("../assets/themes/sky-mid.webp") center/100% 100% no-repeat,#E6F0FD}
 [data-theme="sky"] .panel{border-width:1.5px;border-color:var(--accent)}
 [data-theme="sky"] .panel h2::before{content:"🐾";font-size:.8em;margin-right:6px}
 [data-theme="sky"] .nav-btn.on{background:var(--soft2);border-radius:16px}
@@ -55,7 +55,7 @@
   --nav-bg:linear-gradient(180deg,rgba(236,226,190,.96),rgba(223,208,162,.97)); --top-bg:rgba(247,244,223,.92); --outer:#E8E3C2;
   --radius:10px; --shadow:0 2px 0 rgba(139,155,98,.25);
 }
-[data-theme="green"] .bg-anim{background:url("../assets/themes/green-top.webp") center top/100% auto no-repeat,url("../assets/themes/green-bot.webp") center calc(100% - var(--art-lift)) /100% auto no-repeat,url("../assets/themes/green-mid.webp") center/100% 100% no-repeat,#F6F0D0}
+[data-theme="green"] .bg-anim{background:url("../assets/themes/green-mid.webp") center/100% 100% no-repeat,#F6F0D0}
 [data-theme="green"] .page-title,[data-theme="green"] .panel h2,[data-theme="green"] .day-head,[data-theme="green"] .sheet-title{font-family:"Songti TC","Noto Serif TC","PMingLiU",serif}
 [data-theme="green"] .panel{position:relative}
 [data-theme="green"] .panel::before{content:"";position:absolute;inset:4px;border:1px dashed var(--accent);border-radius:7px;pointer-events:none}
@@ -76,7 +76,7 @@
   --nav-bg:rgba(255,249,252,.93); --top-bg:rgba(245,238,248,.92); --outer:#EADDF0;
   --radius:26px; --shadow:0 8px 24px rgba(168,140,180,.16);
 }
-[data-theme="lavender"] .bg-anim{background:url("../assets/themes/lavender-top.webp") center top/100% auto no-repeat,url("../assets/themes/lavender-bot.webp") center calc(100% - var(--art-lift)) /100% auto no-repeat,url("../assets/themes/lavender-mid.webp") center/100% 100% no-repeat,#F8E5EF}
+[data-theme="lavender"] .bg-anim{background:url("../assets/themes/lavender-mid.webp") center/100% 100% no-repeat,#F8E5EF}
 [data-theme="lavender"] .panel{background:linear-gradient(160deg,#FFF9FC,#F8EFFA)}
 [data-theme="lavender"] .panel h2::before{content:"✦";color:var(--orange);margin-right:6px;font-size:.8em}
 [data-theme="lavender"] .nav-btn.on{background:var(--soft2);border-radius:20px}
@@ -95,7 +95,7 @@
   --nav-bg:rgba(248,250,253,.66); --top-bg:rgba(234,242,250,.62); --outer:#DCE8F4;
   --radius:20px; --shadow:0 10px 32px rgba(110,150,190,.18);
 }
-[data-theme="mist"] .bg-anim{background:url("../assets/themes/mist-top.webp") center top/100% auto no-repeat,url("../assets/themes/mist-bot.webp") center calc(100% - var(--art-lift)) /100% auto no-repeat,url("../assets/themes/mist-mid.webp") center/100% 100% no-repeat,#F0F4FC}
+[data-theme="mist"] .bg-anim{background:url("../assets/themes/mist-mid.webp") center/100% 100% no-repeat,#F0F4FC}
 [data-theme="mist"] .panel h2{font-weight:700;letter-spacing:.03em}
 [data-theme="mist"] .nav-btn.on{background:rgba(255,255,255,.85);border-radius:18px;box-shadow:0 2px 10px rgba(110,150,190,.2)}
 [data-theme="mist"] .bottom-nav{border-top:1px solid rgba(255,255,255,.85)}
@@ -125,12 +125,14 @@
 [data-theme="green"] .bottom-nav{background:linear-gradient(180deg,rgba(236,226,190,.86),rgba(223,208,162,.9))}
 [data-theme="lavender"] .bottom-nav{background:rgba(255,249,252,.82)}
 [data-theme="mist"] .bottom-nav{background:rgba(248,250,253,.72)}
-html:is([data-theme="sakura"],[data-theme="sky"],[data-theme="green"],[data-theme="lavender"],[data-theme="mist"]).is-end .bottom-nav{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-top-color:transparent;box-shadow:none}
-html:is([data-theme="sakura"],[data-theme="sky"],[data-theme="green"],[data-theme="lavender"],[data-theme="mist"]).is-end .nav-btn{text-shadow:0 0 5px var(--bg),0 0 10px var(--bg)}
 
-/* 背景圖：上下插圖各自貼齊邊緣（高度不夠時不再被裁掉）；底部插圖抬高到導覽列上方 */
-:root{--art-lift:calc(var(--nav-h) + 12px + var(--safe-b))}
-@media (min-width:481px){.bg-anim{left:50%;right:auto;width:480px;transform:translateX(-50%)}}
+/* 背景圖：上下插圖做成固定的「頁首／頁尾」，內容只在中間捲動，不會從插圖底下滑過。
+ * 頁首貼齊畫面頂端；頁尾抬高到導覽列上方。內容上下各預留對應高度。 */
+:root{--art-w:min(100vw,480px);--art-top-h:calc(var(--art-w) * .2716);--art-bot-h:calc(var(--art-w) * .3694);--art-lift:calc(var(--nav-h) + 12px + var(--safe-b))}
+.art{display:none;position:fixed;left:0;right:0;z-index:20;pointer-events:none;background-repeat:no-repeat;background-size:100% auto}
+.art-top{top:0;height:var(--art-top-h);background-position:center top}
+.art-bot{bottom:var(--art-lift);height:var(--art-bot-h);background-position:center bottom}
+@media (min-width:481px){.bg-anim,.art{left:50%;right:auto;width:480px;transform:translateX(-50%)}}
 /* 下拉／上拉到邊緣時露出的底色：與背景圖同色，不會閃白 */
 html{overscroll-behavior:none}
 html[data-theme="sakura"]{background:#FDE9E1}
@@ -142,4 +144,16 @@ html[data-theme="classic"]{background:#FFF6E0}
 @media (prefers-reduced-motion:reduce){.bg-anim .fl,.bg-anim .cl{display:none}}
 
 /* 背景圖主題：頁面上方預留頂部插圖的空間（約為畫面寬度的 27%），不被第一張卡片蓋住 */
-:is([data-theme="sakura"],[data-theme="sky"],[data-theme="green"],[data-theme="lavender"],[data-theme="mist"]){--top-pad:calc(min(100vw,480px) * .27 + 6px)}
+:is([data-theme="sakura"],[data-theme="sky"],[data-theme="green"],[data-theme="lavender"]){--top-pad:calc(var(--art-top-h) + 8px)}
+
+/* 各主題的頁首／頁尾圖（霧藍的頂部沒有插圖，只有頁尾） */
+[data-theme="sakura"] .art-top{display:block;background-image:url("../assets/themes/sakura-top.webp")}
+[data-theme="sakura"] .art-bot{display:block;background-image:url("../assets/themes/sakura-bot.webp")}
+[data-theme="sky"] .art-top{display:block;background-image:url("../assets/themes/sky-top.webp")}
+[data-theme="sky"] .art-bot{display:block;background-image:url("../assets/themes/sky-bot.webp")}
+[data-theme="green"] .art-top{display:block;background-image:url("../assets/themes/green-top.webp")}
+[data-theme="green"] .art-bot{display:block;background-image:url("../assets/themes/green-bot.webp")}
+[data-theme="lavender"] .art-top{display:block;background-image:url("../assets/themes/lavender-top.webp")}
+[data-theme="lavender"] .art-bot{display:block;background-image:url("../assets/themes/lavender-bot.webp")}
+[data-theme="mist"] .art-bot{display:block;background-image:url("../assets/themes/mist-bot.webp")}
+:is([data-theme="sakura"],[data-theme="sky"],[data-theme="green"],[data-theme="lavender"],[data-theme="mist"]) .page{padding-bottom:calc(var(--art-bot-h) + var(--art-lift) + 12px)}
