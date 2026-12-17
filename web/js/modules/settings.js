@@ -10,6 +10,7 @@ import { toast } from "./toast.js";
 import { exportJson, exportCsv, importText } from "../backup.js";
 import { renderManage } from "./manage.js";
 import { renderGoogleButton, signOut, tokenValid } from "../authentication.js";
+import { THEMES, getTheme, applyTheme } from "../theme.js";
 
 const isStandalone = () => window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
 
@@ -61,7 +62,25 @@ async function resetLocalData(rows) {
   await DB.replaceRows(rows); await DB.clearQueue();
 }
 
+// 主題選擇卡：點一下立即套用並記住（localStorage），不重新載入、不送 API
+function initThemes() {
+  const grid = $("themeGrid");
+  THEMES.forEach((t) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "theme-card"; b.dataset.theme = t.id; b.setAttribute("role", "radio");
+    b.innerHTML = `<span class="sw">${t.sw.map((c) => `<i style="background:${c}"></i>`).join("")}</span><span class="tn"></span><span class="ts"></span><span class="ck" hidden>✅</span>`;
+    b.querySelector(".tn").textContent = t.name; b.querySelector(".ts").textContent = t.sub;
+    b.onclick = () => applyTheme(t.id, { save: true });
+    grid.append(b);
+  });
+  const mark = () => grid.querySelectorAll(".theme-card").forEach((b) => {
+    const on = b.dataset.theme === getTheme(); b.classList.toggle("on", on); b.setAttribute("aria-checked", on); b.querySelector(".ck").hidden = !on;
+  });
+  document.addEventListener("cozy-theme", mark); mark();
+}
+
 export function initSettings() {
+  initThemes();
   $("bkJson").onclick = async () => { const r = await exportJson(); if (r !== "cancel") toast("已匯出 JSON"); };
   $("bkCsv").onclick = async () => { const r = await exportCsv(); if (r !== "cancel") toast("已匯出 CSV"); };
   $("bkFile").onchange = async (e) => {

@@ -17,9 +17,11 @@
 <link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/components.css">
 <link rel="stylesheet" href="css/mobile.css">
+<link rel="stylesheet" href="css/themes.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("cozy-theme")||"sakura"}catch(e){document.documentElement.dataset.theme="sakura"}</script>
 </head>
 <body>
-<div class="bg-anim" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><span class="f f1">🐾</span><span class="f f2">✨</span><span class="f f3">🐾</span><span class="f f4">🍪</span><span class="f f5">✨</span><span class="f f6">🐾</span></div>
+<div class="bg-anim" id="bgAnim" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><span class="f f1">🐾</span><span class="f f2">✨</span><span class="f f3">🐾</span><span class="f f4">🍪</span><span class="f f5">✨</span><span class="f f6">🐾</span></div>
 <div id="page-home" class="page" hidden>
   <header class="topbar">
     <h1 class="page-title">🏠 明細</h1>
@@ -145,6 +147,12 @@
 <div id="page-settings" class="page" hidden>
   <header class="topbar"><h1 class="page-title">⚙️ 設定</h1></header>
   <main>
+    <section class="panel">
+      <h2>介面主題</h2>
+      <p class="hint">點一下立即套用，只換外觀，不會重新載入或動到資料。選擇只記在這支裝置（Safari 與主畫面 App 各自設定）。</p>
+      <div class="theme-grid" id="themeGrid" role="radiogroup" aria-label="介面主題"></div>
+    </section>
+
     <section class="panel">
       <h2>雲端連線</h2>
       <p class="hint" id="connState"></p>

@@ -15,6 +15,7 @@ import { parseVoiceText } from "./modules/voice.js";
 import { initSettle, renderSettle } from "./modules/settle.js";
 import { initMemo, renderMemo } from "./modules/memo.js";
 import { initSettings, renderSettings } from "./modules/settings.js";
+import { applyTheme, getTheme } from "./theme.js";
 
 let page = "home";
 function showPage(name) {
@@ -62,6 +63,8 @@ async function init() {
   S.rows = rows; S.rawSettings = rawSettings || {}; S.settings = { ...DEFAULT_SETTINGS, ...S.rawSettings };
   S.queue = queue.sort((a, b) => a.qid - b.qid);
 
+  applyTheme(getTheme());
+  document.addEventListener("cozy-theme", () => rerender());
   initHome({ openEntry, rerender });
   initFilters();
   initEntrySheet({ saved: () => {}, settingsPage: () => showPage("settings") });

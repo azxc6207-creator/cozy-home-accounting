@@ -1,7 +1,7 @@
 // 統計頁：歷年／月收支趨勢、分類占比、專案統計
 import { S } from "../state.js";
 import { $, el, fmt, chipGroup, pad, todayStr } from "../utils.js";
-import { PALETTE, barChart, donut, hbars } from "./charts.js";
+import { PALETTE, barChart, donut, hbars, cv } from "./charts.js";
 
 const st = { kind: "支出", member: "", unit: "月", cat: "", from: "", to: "", sel: -1 };
 
@@ -54,7 +54,7 @@ function renderTrend() {
     const cats = allCats().filter((c) => keys.some((k) => rows.some((r) => r["類型"] === st.kind && r["類別"] === c && String(r["日期"]).startsWith(k))));
     series = cats.map((c, i) => ({ name: c, color: PALETTE[i % PALETTE.length], values: keys.map((k) => sum(rows.filter((r) => r["類型"] === st.kind && r["類別"] === c && String(r["日期"]).startsWith(k)))) }));
   } else {
-    series = [{ name: st.kind, color: st.kind === "收入" ? "#3F7A5B" : st.kind === "支出" ? "#E07A5F" : "#F5A623", values: keys.map((k) => valueOf(rows, k, st.kind, cat)) }];
+    series = [{ name: st.kind, color: st.kind === "收入" ? cv("--green") : st.kind === "支出" ? cv("--red") : cv("--orange"), values: keys.map((k) => valueOf(rows, k, st.kind, cat)) }];
   }
   const labels = keys.map((k) => (st.unit === "月" ? `${Number(k.slice(5))}月` : `${k}`));
   const wrap = el("div", { class: "chart-scroll" });
@@ -89,7 +89,7 @@ function renderBreakdown() {
   }
   const pj = new Map();
   sel.forEach((r) => { const p = r["專案"]; if (p && p !== "無") pj.set(p, (pj.get(p) || 0) + r["金額"]); });
-  if (pj.size) box.append(el("div", { class: "lbl", text: "專案統計" }), hbars([...pj].map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value), { color: "#6D9DC5" }));
+  if (pj.size) box.append(el("div", { class: "lbl", text: "專案統計" }), hbars([...pj].map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value), { color: PALETTE[8] }));
 }
 
 export function renderStats() {

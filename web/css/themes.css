@@ -1,0 +1,125 @@
+/* 主題：每個主題除了換色，還有自己的形狀、卡片風格、裝飾與動畫。
+ * 共用規則：底部導覽固定在畫面底部、順序不變；裝飾一律 pointer-events:none，不擋點擊；減少動態時停用動畫。 */
+
+/* ── 共用：裝飾層與頂部小裝飾 ── */
+.bg-anim .fl,.bg-anim .cl{position:absolute;display:block;width:var(--s);height:var(--s);pointer-events:none}
+.bg-anim .fl{top:-6vh;left:var(--x);opacity:0;animation:fall var(--d) linear var(--dl) infinite;will-change:transform}
+.bg-anim .fl svg,.bg-anim .cl svg{display:block;width:100%;height:100%}
+.bg-anim .snow{filter:blur(.4px)}
+.bg-anim .cl{top:var(--y);left:var(--x);width:var(--s);height:auto;opacity:.75;animation:cloudDrift var(--d) ease-in-out var(--dl) infinite alternate}
+@keyframes fall{0%{transform:translate3d(0,0,0) rotate(0);opacity:0}8%{opacity:.85}50%{transform:translate3d(34px,55vh,0) rotate(170deg)}92%{opacity:.7}100%{transform:translate3d(-26px,112vh,0) rotate(340deg);opacity:0}}
+@keyframes cloudDrift{from{transform:translateX(-30px)}to{transform:translateX(40px)}}
+.topbar .tdeco{position:absolute;top:calc(8px + var(--safe-t));right:max(12px,calc((100% - 480px) / 2 + 14px));width:62px;height:38px;pointer-events:none}
+.topbar .tdeco svg{display:block;width:100%;height:100%}
+.tdeco .tail{transform-origin:52px 32px;animation:wag 1.7s ease-in-out infinite}
+@keyframes wag{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(16deg)}}
+@media (prefers-reduced-motion:reduce){.bg-anim .fl{display:none}.bg-anim .cl,.tdeco .tail{animation:none!important}}
+
+/* ── 1. 櫻花日系・柔粉奶油 ── */
+[data-theme="sakura"]{
+  --bg:#FFF3E8; --card:#FFF9F2; --ink:#765747; --muted:#A27F6C; --line:#F0D6CA; --accent:#EBC4B5;
+  --orange:#D98282; --orange-d:#593B2B; --green:#71946B; --red:#D66E70; --balance:#8B6550;
+  --soft:#FBE6DE; --soft2:#F6D3CB; --track:#F3DDD2; --on-primary:#3E2218; --ring:rgba(217,130,130,.5);
+  --sel-stroke:#593B2B; --toast-link:#F6C4C0; --warn:#E3B97A; --dot:#D98282; --today-bg:#D98282; --today-ink:#fff; --fab-ink:#fff;
+  --nav-bg:rgba(255,249,242,.92); --top-bg:rgba(255,243,232,.9); --outer:#F3E3D3;
+  --radius:22px; --shadow:0 8px 22px rgba(217,130,130,.14);
+}
+[data-theme="sakura"] .bg-anim{background:radial-gradient(circle at 85% 8%,rgba(246,196,192,.55),transparent 45%),radial-gradient(circle at 10% 92%,rgba(251,217,210,.6),transparent 50%),linear-gradient(180deg,#FFF3E8,#FFE9E2)}
+[data-theme="sakura"] .page-title{letter-spacing:.05em}
+[data-theme="sakura"] .panel h2::after{content:"🌸";font-size:.75em;margin-left:6px}
+[data-theme="sakura"] .nav-btn.on{background:var(--soft2);border-radius:22px}
+[data-theme="sakura"] .bottom-nav{border-top:none;box-shadow:0 -8px 24px rgba(217,130,130,.12)}
+[data-theme="sakura"] .fab{background:linear-gradient(145deg,#E79A9A,#D98282);box-shadow:0 8px 20px rgba(217,130,130,.45)}
+[data-theme="sakura"] .btn,[data-theme="sakura"] .chip,[data-theme="sakura"] .seg button{border-radius:20px}
+[data-theme="sakura"] .cal-day .n{border-radius:50%}
+
+/* ── 2. 天空藍・清新療癒貓咪 ── */
+[data-theme="sky"]{
+  --bg:#EAF3FB; --card:#F8FBFF; --ink:#52677A; --muted:#7C93A6; --line:#D2E2F0; --accent:#BDD6EA;
+  --orange:#7DAED2; --orange-d:#344E67; --green:#7FA7C2; --red:#D58A9B; --balance:#8A89B8;
+  --soft:#E1EDF8; --soft2:#CFE2F2; --track:#D9E7F3; --on-primary:#1F3A52; --ring:rgba(125,174,210,.55);
+  --sel-stroke:#344E67; --toast-link:#BDD6EA; --warn:#E8C98E; --dot:#7DAED2; --today-bg:#7DAED2; --today-ink:#fff; --fab-ink:#fff;
+  --nav-bg:rgba(248,251,255,.93); --top-bg:rgba(234,243,251,.9); --outer:#DCEAF6;
+  --radius:18px; --shadow:0 4px 0 rgba(125,174,210,.2);
+}
+[data-theme="sky"] .bg-anim{background:linear-gradient(180deg,#DDEBF7 0%,#EAF3FB 40%,#F4F9FD 100%)}
+[data-theme="sky"] .panel{border-width:1.5px;border-color:var(--accent)}
+[data-theme="sky"] .panel h2::before{content:"🐾";font-size:.8em;margin-right:6px}
+[data-theme="sky"] .nav-btn.on{background:var(--soft2);border-radius:16px}
+[data-theme="sky"] .fab{border-radius:22px;background:linear-gradient(145deg,#8DBBDD,#6FA3CC);box-shadow:0 6px 0 rgba(86,134,171,.35)}
+[data-theme="sky"] .fab:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(86,134,171,.35)}
+[data-theme="sky"] .btn,[data-theme="sky"] .chip{border-radius:16px}
+[data-theme="sky"] .cal-day .n{border-radius:14px}
+[data-theme="sky"] .cal-day.sel .n{box-shadow:0 0 0 2.5px var(--orange)}
+
+/* ── 3. 奶油綠・自然木質生活 ── */
+[data-theme="green"]{
+  --bg:#F7F4DF; --card:#FFFBEF; --ink:#6A563F; --muted:#8F7C5E; --line:#E3DEB8; --accent:#C9D2A2;
+  --orange:#8B9B62; --orange-d:#59452D; --green:#7B9A55; --red:#C17B43; --balance:#746E53;
+  --soft:#EEF0D4; --soft2:#DDE4B8; --track:#E6E4C2; --on-primary:#2F3A18; --ring:rgba(139,155,98,.55);
+  --sel-stroke:#59452D; --toast-link:#DDE4B8; --warn:#D9A441; --dot:#D9A441; --today-bg:#8B9B62; --today-ink:#fff; --fab-ink:#fff;
+  --nav-bg:linear-gradient(180deg,rgba(236,226,190,.96),rgba(223,208,162,.97)); --top-bg:rgba(247,244,223,.92); --outer:#E8E3C2;
+  --radius:10px; --shadow:0 2px 0 rgba(139,155,98,.25);
+}
+[data-theme="green"] .bg-anim{background:linear-gradient(180deg,#F7F4DF,#EFEBC9)}
+[data-theme="green"] .page-title,[data-theme="green"] .panel h2,[data-theme="green"] .day-head,[data-theme="green"] .sheet-title{font-family:"Songti TC","Noto Serif TC","PMingLiU",serif}
+[data-theme="green"] .panel{position:relative}
+[data-theme="green"] .panel::before{content:"";position:absolute;inset:4px;border:1px dashed var(--accent);border-radius:7px;pointer-events:none}
+[data-theme="green"] .bottom-nav{border-top:2px solid #C8B880}
+[data-theme="green"] .nav-btn{color:#7A6745}
+[data-theme="green"] .nav-btn.on{background:rgba(255,251,239,.85);color:#59452D;border-radius:10px;box-shadow:inset 0 0 0 1.5px #B9A56A}
+[data-theme="green"] .cal-day.has::after{width:7px;height:7px;margin-left:-3.5px;bottom:-1px;box-shadow:0 0 0 2px rgba(217,164,65,.25)}
+[data-theme="green"] .fab{border-radius:14px;background:linear-gradient(145deg,#9DAD72,#7F8F55);box-shadow:0 5px 0 rgba(89,69,45,.3)}
+[data-theme="green"] .btn,[data-theme="green"] .chip,[data-theme="green"] .seg button{border-radius:8px}
+[data-theme="green"] .cal-day .n{border-radius:8px}
+
+/* ── 4. 薰衣草紫・夢幻療癒手帳 ── */
+[data-theme="lavender"]{
+  --bg:#F5EEF8; --card:#FFF9FC; --ink:#79667C; --muted:#9C88A1; --line:#E7DAEE; --accent:#D7C4E0;
+  --orange:#A88CB4; --orange-d:#58445D; --green:#8AA58C; --red:#C58DA5; --balance:#9B88B1;
+  --soft:#EFE5F4; --soft2:#E2D2EB; --track:#E9DDF0; --on-primary:#3E2A47; --ring:rgba(168,140,180,.55);
+  --sel-stroke:#58445D; --toast-link:#E2D2EB; --warn:#D9BE86; --dot:#A88CB4; --today-bg:#A88CB4; --today-ink:#fff; --fab-ink:#fff;
+  --nav-bg:rgba(255,249,252,.93); --top-bg:rgba(245,238,248,.92); --outer:#EADDF0;
+  --radius:26px; --shadow:0 8px 24px rgba(168,140,180,.16);
+}
+[data-theme="lavender"] .bg-anim{background:radial-gradient(circle at 12% 6%,rgba(215,196,224,.65),transparent 46%),radial-gradient(circle at 90% 94%,rgba(231,214,240,.7),transparent 50%),linear-gradient(180deg,#F5EEF8,#EFE6F6)}
+[data-theme="lavender"] .panel{background:linear-gradient(160deg,#FFF9FC,#F8EFFA)}
+[data-theme="lavender"] .panel h2::before{content:"✦";color:var(--orange);margin-right:6px;font-size:.8em}
+[data-theme="lavender"] .page-title{font-style:italic;letter-spacing:.04em}
+[data-theme="lavender"] .nav-btn.on{background:var(--soft2);border-radius:20px}
+[data-theme="lavender"] .fab{background:linear-gradient(145deg,#B79BC9,#A088B0);box-shadow:0 8px 20px rgba(168,140,180,.45)}
+[data-theme="lavender"] .btn,[data-theme="lavender"] .chip,[data-theme="lavender"] .seg button{border-radius:22px}
+[data-theme="lavender"] .cal-day .n{border-radius:16px}
+[data-theme="lavender"] .row,[data-theme="lavender"] .s-line,[data-theme="lavender"] .memo-row{border-style:dashed}
+
+/* ── 5. 霧藍奶油・清新玻璃簡約 ── */
+[data-theme="mist"]{
+  --bg:#EAF2FA; --card:rgba(255,255,255,.6); --ink:#647B91; --muted:#8499AD; --line:rgba(160,190,218,.45); --accent:#C5D9EB;
+  --orange:#78A9D0; --orange-d:#3F536A; --green:#7BAA94; --red:#6E9FC7; --balance:#9292B9;
+  --soft:rgba(197,217,235,.45); --soft2:rgba(197,217,235,.8); --track:#D6E4F0; --on-primary:#16324A; --ring:rgba(120,169,208,.5);
+  --sel-stroke:#3F536A; --toast-link:#C5D9EB; --warn:#E3C58C; --dot:#78A9D0; --today-bg:#78A9D0; --today-ink:#fff; --fab-ink:#fff;
+  --surface:rgba(255,255,255,.78); --panel-bg:rgba(255,255,255,.5); --panel-bd:rgba(255,255,255,.9); --blur:14px;
+  --nav-bg:rgba(248,250,253,.66); --top-bg:rgba(234,242,250,.62); --outer:#DCE8F4;
+  --radius:20px; --shadow:0 10px 32px rgba(110,150,190,.18);
+}
+[data-theme="mist"] .bg-anim{background:radial-gradient(circle at 20% 0%,rgba(197,217,235,.9),transparent 50%),radial-gradient(circle at 90% 100%,rgba(186,205,232,.8),transparent 55%),linear-gradient(180deg,#EAF2FA,#DCE8F4)}
+[data-theme="mist"] .page-title{font-weight:700;letter-spacing:.06em}
+[data-theme="mist"] .panel h2{font-weight:700;letter-spacing:.03em}
+[data-theme="mist"] .nav-btn.on{background:rgba(255,255,255,.85);border-radius:18px;box-shadow:0 2px 10px rgba(110,150,190,.2)}
+[data-theme="mist"] .bottom-nav{border-top:1px solid rgba(255,255,255,.85)}
+[data-theme="mist"] .topbar{border-bottom-color:rgba(255,255,255,.7)}
+[data-theme="mist"] .fab{background:rgba(120,169,208,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(110,150,190,.4)}
+[data-theme="mist"] .btn,[data-theme="mist"] .chip,[data-theme="mist"] .seg button{border-radius:16px}
+[data-theme="mist"] .cal-day .n{border-radius:50%}
+[data-theme="mist"] .bg-anim .snow{opacity:.9}
+
+/* ── 設定頁：主題選擇卡 ── */
+.theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.theme-card{min-height:96px;text-align:left;padding:10px;border-radius:var(--radius);border:2px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:6px;position:relative}
+.theme-card.on{border-color:var(--orange);box-shadow:0 0 0 2px var(--ring)}
+.theme-card .sw{display:flex;gap:4px}
+.theme-card .sw i{width:24px;height:24px;border-radius:50%;border:1px solid rgba(0,0,0,.08)}
+.theme-card .tn{font-weight:900;font-size:15px;color:var(--orange-d)}
+.theme-card .ts{font-size:12.5px;color:var(--muted);line-height:1.35}
+.theme-card .ck{position:absolute;top:8px;right:10px;font-size:16px}
+.theme-card:active{transform:scale(.97)}

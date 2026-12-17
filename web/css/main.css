@@ -6,6 +6,12 @@
   --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
   --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
   --nav-h:58px; --gap:12px;
+  /* 主題用的語意變數（預設＝經典外觀） */
+  --surface:#fff; --on-primary:#3D1F00; --soft:#FFF1D6; --soft2:#FFE3A8; --track:#F0DDB8;
+  --ring:rgba(245,166,35,.55); --toast-link:#FFC857; --sel-stroke:#3D322C;
+  --nav-bg:rgba(255,253,246,.94); --top-bg:rgba(255,246,224,.88); --outer:#F3E6C6;
+  --balance:var(--ink); --shadow:none; --panel-bg:var(--card); --panel-bd:var(--line);
+  --blur:0px; --warn:#E9C46A; --today-bg:var(--red); --accent:var(--line); --today-ink:#fff; --fab-ink:#fff; --dot:var(--orange);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}

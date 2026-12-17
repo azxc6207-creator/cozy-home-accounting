@@ -1,8 +1,9 @@
 // 預算與目標（唯讀）：分類預算、個人預算、儲蓄／收入目標。資料來自雲端設定列（舊版 Streamlit 設定的內容）
 import { S } from "../state.js";
 import { $, el, fmt } from "../utils.js";
+import { cv } from "./charts.js";
 
-const color = (pct) => (pct < 70 ? "#3F7A5B" : pct < 90 ? "#E9C46A" : "#E07A5F");
+const color = (pct) => (pct < 70 ? cv("--green") : pct < 90 ? cv("--warn") : cv("--red"));
 
 function bar(name, pctLabel, amountLabel, pct, col) {
   return el("div", { class: "bud" },
@@ -35,7 +36,7 @@ export function renderBudgets() {
       const inRange = S.rows.filter((r) => r["日期"] >= g.start_date && r["日期"] <= g.end_date);
       const saved = sum(inRange.filter((r) => r["類型"] === "收入")) - sum(inRange.filter((r) => r["類型"] === "支出"));
       const pct = (saved / Number(g.target)) * 100; items++;
-      body.append(bar(g.name || "目標", `${pct.toFixed(1)}%`, `${fmt(saved)} / ${fmt(Number(g.target))}`, pct, pct >= 70 ? "#3F7A5B" : pct >= 30 ? "#E9C46A" : "#E4572E"));
+      body.append(bar(g.name || "目標", `${pct.toFixed(1)}%`, `${fmt(saved)} / ${fmt(Number(g.target))}`, pct, pct >= 70 ? cv("--green") : pct >= 30 ? cv("--warn") : cv("--red")));
     });
   }
   if (!items) return; // 沒設定任何預算就不顯示
