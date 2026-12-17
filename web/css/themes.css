@@ -9,11 +9,6 @@
 .bg-anim .cl{top:var(--y);left:var(--x);width:var(--s);height:auto;opacity:.75;animation:cloudDrift var(--d) ease-in-out var(--dl) infinite alternate}
 @keyframes fall{0%{transform:translate3d(0,0,0) rotate(0);opacity:0}8%{opacity:.85}50%{transform:translate3d(34px,55vh,0) rotate(170deg)}92%{opacity:.7}100%{transform:translate3d(-26px,112vh,0) rotate(340deg);opacity:0}}
 @keyframes cloudDrift{from{transform:translateX(-30px)}to{transform:translateX(40px)}}
-.topbar .tdeco{position:absolute;top:calc(8px + var(--safe-t));right:max(12px,calc((100% - 480px) / 2 + 14px));width:62px;height:38px;pointer-events:none}
-.topbar .tdeco svg{display:block;width:100%;height:100%}
-.tdeco .tail{transform-origin:52px 32px;animation:wag 1.7s ease-in-out infinite}
-@keyframes wag{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(16deg)}}
-@media (prefers-reduced-motion:reduce){.bg-anim .fl{display:none}.bg-anim .cl,.tdeco .tail{animation:none!important}}
 
 /* ── 1. 櫻花日系・柔粉奶油 ── */
 [data-theme="sakura"]{
@@ -24,8 +19,7 @@
   --nav-bg:rgba(255,249,242,.92); --top-bg:rgba(255,243,232,.9); --outer:#F3E3D3;
   --radius:22px; --shadow:0 8px 22px rgba(217,130,130,.14);
 }
-[data-theme="sakura"] .bg-anim{background:url("../assets/themes/sakura.webp") center top/cover no-repeat,#FFEFE8}
-[data-theme="sakura"] .page-title{letter-spacing:.05em}
+[data-theme="sakura"] .bg-anim{background:url("../assets/themes/sakura-top.webp") center top/100% auto no-repeat,url("../assets/themes/sakura-bot.webp") center calc(100% - var(--art-lift)) /100% auto no-repeat,url("../assets/themes/sakura-mid.webp") center/100% 100% no-repeat,#FEECE5}
 [data-theme="sakura"] .panel h2::after{content:"🌸";font-size:.75em;margin-left:6px}
 [data-theme="sakura"] .nav-btn.on{background:var(--soft2);border-radius:22px}
 [data-theme="sakura"] .bottom-nav{border-top:none;box-shadow:0 -8px 24px rgba(217,130,130,.12)}
@@ -42,7 +36,7 @@
   --nav-bg:rgba(248,251,255,.93); --top-bg:rgba(234,243,251,.9); --outer:#DCEAF6;
   --radius:18px; --shadow:0 4px 0 rgba(125,174,210,.2);
 }
-[data-theme="sky"] .bg-anim{background:url("../assets/themes/sky.webp") center top/cover no-repeat,#E3EEFA}
+[data-theme="sky"] .bg-anim{background:url("../assets/themes/sky-top.webp") center top/100% auto no-repeat,url("../assets/themes/sky-bot.webp") center calc(100% - var(--art-lift)) /100% auto no-repeat,url("../assets/themes/sky-mid.webp") center/100% 100% no-repeat,#E6F0FD}
 [data-theme="sky"] .panel{border-width:1.5px;border-color:var(--accent)}
 [data-theme="sky"] .panel h2::before{content:"🐾";font-size:.8em;margin-right:6px}
 [data-theme="sky"] .nav-btn.on{background:var(--soft2);border-radius:16px}
@@ -61,7 +55,7 @@
   --nav-bg:linear-gradient(180deg,rgba(236,226,190,.96),rgba(223,208,162,.97)); --top-bg:rgba(247,244,223,.92); --outer:#E8E3C2;
   --radius:10px; --shadow:0 2px 0 rgba(139,155,98,.25);
 }
-[data-theme="green"] .bg-anim{background:url("../assets/themes/green.webp") center top/cover no-repeat,#F5F2D8}
+[data-theme="green"] .bg-anim{background:url("../assets/themes/green-top.webp") center top/100% auto no-repeat,url("../assets/themes/green-bot.webp") center calc(100% - var(--art-lift)) /100% auto no-repeat,url("../assets/themes/green-mid.webp") center/100% 100% no-repeat,#F6F0D0}
 [data-theme="green"] .page-title,[data-theme="green"] .panel h2,[data-theme="green"] .day-head,[data-theme="green"] .sheet-title{font-family:"Songti TC","Noto Serif TC","PMingLiU",serif}
 [data-theme="green"] .panel{position:relative}
 [data-theme="green"] .panel::before{content:"";position:absolute;inset:4px;border:1px dashed var(--accent);border-radius:7px;pointer-events:none}
@@ -82,10 +76,9 @@
   --nav-bg:rgba(255,249,252,.93); --top-bg:rgba(245,238,248,.92); --outer:#EADDF0;
   --radius:26px; --shadow:0 8px 24px rgba(168,140,180,.16);
 }
-[data-theme="lavender"] .bg-anim{background:url("../assets/themes/lavender.webp") center top/cover no-repeat,#F5EAF6}
+[data-theme="lavender"] .bg-anim{background:url("../assets/themes/lavender-top.webp") center top/100% auto no-repeat,url("../assets/themes/lavender-bot.webp") center calc(100% - var(--art-lift)) /100% auto no-repeat,url("../assets/themes/lavender-mid.webp") center/100% 100% no-repeat,#F8E5EF}
 [data-theme="lavender"] .panel{background:linear-gradient(160deg,#FFF9FC,#F8EFFA)}
 [data-theme="lavender"] .panel h2::before{content:"✦";color:var(--orange);margin-right:6px;font-size:.8em}
-[data-theme="lavender"] .page-title{font-style:italic;letter-spacing:.04em}
 [data-theme="lavender"] .nav-btn.on{background:var(--soft2);border-radius:20px}
 [data-theme="lavender"] .fab{background:linear-gradient(145deg,#B79BC9,#A088B0);box-shadow:0 8px 20px rgba(168,140,180,.45)}
 [data-theme="lavender"] .btn,[data-theme="lavender"] .chip,[data-theme="lavender"] .seg button{border-radius:22px}
@@ -102,12 +95,10 @@
   --nav-bg:rgba(248,250,253,.66); --top-bg:rgba(234,242,250,.62); --outer:#DCE8F4;
   --radius:20px; --shadow:0 10px 32px rgba(110,150,190,.18);
 }
-[data-theme="mist"] .bg-anim{background:url("../assets/themes/mist.webp") center top/cover no-repeat,#EAF2FA}
-[data-theme="mist"] .page-title{font-weight:700;letter-spacing:.06em}
+[data-theme="mist"] .bg-anim{background:url("../assets/themes/mist-top.webp") center top/100% auto no-repeat,url("../assets/themes/mist-bot.webp") center calc(100% - var(--art-lift)) /100% auto no-repeat,url("../assets/themes/mist-mid.webp") center/100% 100% no-repeat,#F0F4FC}
 [data-theme="mist"] .panel h2{font-weight:700;letter-spacing:.03em}
 [data-theme="mist"] .nav-btn.on{background:rgba(255,255,255,.85);border-radius:18px;box-shadow:0 2px 10px rgba(110,150,190,.2)}
 [data-theme="mist"] .bottom-nav{border-top:1px solid rgba(255,255,255,.85)}
-[data-theme="mist"] .topbar{border-bottom-color:rgba(255,255,255,.7)}
 [data-theme="mist"] .fab{background:rgba(120,169,208,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(110,150,190,.4)}
 [data-theme="mist"] .btn,[data-theme="mist"] .chip,[data-theme="mist"] .seg button{border-radius:16px}
 [data-theme="mist"] .cal-day .n{border-radius:50%}
@@ -125,18 +116,10 @@
 .theme-card:active{transform:scale(.97)}
 
 /* ── 櫻花：真正的花枝插畫（右上、左下） ── */
-.corner{position:fixed;left:-4px;bottom:calc(var(--nav-h) + var(--safe-b) + 10px);width:min(34vw,135px);z-index:25;pointer-events:none}
-.corner svg{display:block;width:100%;height:auto}
-[data-theme="sakura"] .topbar .tdeco{top:var(--safe-t);right:max(0px,calc((100% - 480px) / 2));width:min(62vw,250px);height:96px}
-[data-theme="sakura"] .topbar .tdeco svg{filter:drop-shadow(0 2px 3px rgba(150,80,80,.18))}
 
 /* ── 背景圖主題：兼顧插圖與文字清晰 ──
  * 圖片固定在最底層（z-index:-1），不會蓋住任何文字。
- * 頂部列：在頁面最上方時透明（看得到頂部插圖），一捲動（html.is-scrolled）就加上底色與模糊，避免文字重疊。
  * 底部導覽：平常半透明加模糊；捲到頁面底部或內容很短（html.is-end）時透明，露出底部插圖。 */
-html:is([data-theme="sakura"],[data-theme="sky"],[data-theme="green"],[data-theme="lavender"],[data-theme="mist"]) .topbar{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom-color:transparent;transition:background .2s,border-color .2s}
-html:is([data-theme="sakura"],[data-theme="sky"],[data-theme="green"],[data-theme="lavender"],[data-theme="mist"]).is-scrolled .topbar{background:var(--top-bg);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom-color:var(--line)}
-html:is([data-theme="sakura"],[data-theme="sky"],[data-theme="green"],[data-theme="lavender"],[data-theme="mist"]) .page-title,html:is([data-theme="sakura"],[data-theme="sky"],[data-theme="green"],[data-theme="lavender"],[data-theme="mist"]) .sync{text-shadow:0 0 5px var(--bg),0 0 10px var(--bg),0 0 14px var(--bg)}
 [data-theme="sakura"] .bottom-nav{background:rgba(255,249,242,.82)}
 [data-theme="sky"] .bottom-nav{background:rgba(248,251,255,.82)}
 [data-theme="green"] .bottom-nav{background:linear-gradient(180deg,rgba(236,226,190,.86),rgba(223,208,162,.9))}
@@ -144,5 +127,16 @@ html:is([data-theme="sakura"],[data-theme="sky"],[data-theme="green"],[data-them
 [data-theme="mist"] .bottom-nav{background:rgba(248,250,253,.72)}
 html:is([data-theme="sakura"],[data-theme="sky"],[data-theme="green"],[data-theme="lavender"],[data-theme="mist"]).is-end .bottom-nav{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-top-color:transparent;box-shadow:none}
 html:is([data-theme="sakura"],[data-theme="sky"],[data-theme="green"],[data-theme="lavender"],[data-theme="mist"]).is-end .nav-btn{text-shadow:0 0 5px var(--bg),0 0 10px var(--bg)}
-/* 天空藍、薰衣草的頂部插圖在左側（小屋），標題改置中避開 */
-[data-theme="sky"] .page-title,[data-theme="lavender"] .page-title{text-align:center}
+
+/* 背景圖：上下插圖各自貼齊邊緣（高度不夠時不再被裁掉）；底部插圖抬高到導覽列上方 */
+:root{--art-lift:calc(var(--nav-h) + 12px + var(--safe-b))}
+@media (min-width:481px){.bg-anim{left:50%;right:auto;width:480px;transform:translateX(-50%)}}
+/* 下拉／上拉到邊緣時露出的底色：與背景圖同色，不會閃白 */
+html{overscroll-behavior:none}
+html[data-theme="sakura"]{background:#FDE9E1}
+html[data-theme="sky"]{background:#E3EEFD}
+html[data-theme="green"]{background:#F3EECC}
+html[data-theme="lavender"]{background:#F8E5F0}
+html[data-theme="mist"]{background:#EEF3FD}
+html[data-theme="classic"]{background:#FFF6E0}
+@media (prefers-reduced-motion:reduce){.bg-anim .fl,.bg-anim .cl{display:none}}

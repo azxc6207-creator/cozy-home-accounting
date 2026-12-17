@@ -23,10 +23,6 @@
 <body>
 <div class="bg-anim" id="bgAnim" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><span class="f f1">🐾</span><span class="f f2">✨</span><span class="f f3">🐾</span><span class="f f4">🍪</span><span class="f f5">✨</span><span class="f f6">🐾</span></div>
 <div id="page-home" class="page" hidden>
-  <header class="topbar">
-    <h1 class="page-title">🏠 明細</h1>
-    <div class="sync" id="syncStatus" role="status"></div>
-  </header>
 
   <main>
     <section class="panel calendar" id="calendar" aria-label="月曆"></section>
@@ -71,7 +67,6 @@
 </div>
 
 <div id="page-stats" class="page" hidden>
-  <header class="topbar"><h1 class="page-title">📊 統計</h1></header>
   <main>
     <section class="panel">
       <div class="lbl">資料種類</div><div class="chips" id="stKind"></div>
@@ -92,7 +87,6 @@
 </div>
 
 <div id="page-settle" class="page" hidden>
-  <header class="topbar"><h1 class="page-title">🐾 算算帳</h1></header>
   <main>
     <section class="panel">
       <h2>結帳區間</h2>
@@ -129,7 +123,6 @@
 </div>
 
 <div id="page-memo" class="page" hidden>
-  <header class="topbar"><h1 class="page-title">📝 備忘</h1></header>
   <main>
     <section class="panel">
       <h2>備忘錄</h2>
@@ -145,7 +138,6 @@
 </div>
 
 <div id="page-settings" class="page" hidden>
-  <header class="topbar"><h1 class="page-title">⚙️ 設定</h1></header>
   <main>
     <section class="panel">
       <h2>介面主題</h2>
@@ -156,6 +148,7 @@
     <section class="panel">
       <h2>雲端連線</h2>
       <p class="hint" id="connState"></p>
+      <p class="sync" id="syncStatus" role="status"></p>
       <form id="setup" autocomplete="off">
         <label class="lbl" for="cfgUrl">Apps Script 網址（以 /exec 結尾）</label>
         <input id="cfgUrl" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec">

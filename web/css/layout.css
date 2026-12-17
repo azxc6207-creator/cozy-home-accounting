@@ -1,12 +1,9 @@
 /* 版面：頂部列、主內容、底部導覽、底部彈出表單 */
 .page{min-height:100vh;padding-bottom:calc(var(--nav-h) + var(--safe-b) + 84px)}
-.topbar{position:sticky;top:0;z-index:20;background:var(--top-bg);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
-  padding:calc(8px + var(--safe-t)) 14px 8px;border-bottom:1px solid var(--line)}
-.page-title{font-size:22px;font-weight:900;color:var(--orange-d);max-width:480px;margin:0 auto;padding:6px 0}
-.sync{max-width:480px;margin:2px auto 0;min-height:20px;font-size:13px;color:var(--muted)}
+.sync{margin:6px 0;min-height:20px;font-size:14px;color:var(--muted)}
 .sync.err{color:var(--orange-d);font-weight:700}
 /* 所有分頁的方框（卡片）間距統一由這裡控制：12px */
-main{max-width:480px;margin:0 auto;padding:12px 14px;display:flex;flex-direction:column;gap:var(--gap)}
+main{max-width:480px;margin:0 auto;padding:calc(14px + var(--safe-t)) 14px 12px;display:flex;flex-direction:column;gap:var(--gap)}
 
 .bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;
   background:var(--nav-bg);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);

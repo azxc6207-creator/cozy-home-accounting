@@ -1,5 +1,6 @@
 // 首頁：月份切換、總計、明細卡片列表
 import { S, connected } from "../state.js";
+import { toast } from "./toast.js";
 import { $, el, fmt, pad } from "../utils.js";
 import { renderBudgets } from "./budgets.js";
 import { renderCalendar, shiftMonth } from "./calendar.js";
@@ -17,8 +18,12 @@ export function visibleRows() {
 
 export { shiftMonth };
 
+let lastErr = "";
 export function renderStatus() {
   const n = S.queue.length;
+  // 同步狀態只顯示在「設定」；發生新的錯誤時跳出提示，不然在其他分頁看不到
+  if (S.error && S.error !== lastErr && connected()) toast(`⚠️ ${S.error}`, { ms: 5000 });
+  lastErr = S.error || "";
   const box = $("syncStatus");
   box.classList.toggle("err", !!S.error);
   if (!connected()) box.textContent = "尚未連線，請到「設定」";
