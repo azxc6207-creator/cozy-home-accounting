@@ -9,8 +9,23 @@ import { checkForUpdate } from "../pwa.js";
 import { toast } from "./toast.js";
 import { exportJson, exportCsv, importText } from "../backup.js";
 import { renderManage } from "./manage.js";
+import { renderGoogleButton, signOut, tokenValid } from "../authentication.js";
 
 const isStandalone = () => window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+
+let gBtnFor = "";
+function renderGoogle() {
+  const c = S.cfg, st = $("gStatus");
+  if (c.idToken) {
+    const mins = Math.round(((c.exp || 0) - Date.now()) / 60000);
+    st.textContent = `✅ 已用 Google 登入：${c.email || "（未知帳號）"}\n${tokenValid(c, 0) ? `登入憑證約 ${mins} 分鐘後更新` : "登入憑證已過期，下次同步時會嘗試自動更新，失敗請重新按登入"}`;
+  } else st.textContent = c.clientId ? "尚未登入。按下面的按鈕用 Google 登入。" : "填入用戶端 ID 後會出現登入按鈕。";
+  $("gOut").hidden = !c.idToken;
+  if (c.clientId && gBtnFor !== c.clientId) {
+    gBtnFor = c.clientId;
+    renderGoogleButton($("gBtn"), c.clientId).catch(() => { gBtnFor = ""; $("gBtn").textContent = ""; st.textContent += "\n⚠️ 無法載入 Google 登入（需要網路連線，且用戶端 ID 要正確）"; });
+  } else if (!c.clientId) { gBtnFor = ""; $("gBtn").textContent = ""; }
+}
 
 export function renderSettings() {
   const st = $("connState");
@@ -19,6 +34,8 @@ export function renderSettings() {
     : "尚未連線。請填入 Apps Script 網址與密碼（設定方法見 web/README.md）。";
   if (document.activeElement !== $("cfgUrl")) $("cfgUrl").value = S.cfg.url || "";
   if (document.activeElement !== $("cfgKey")) $("cfgKey").value = S.cfg.key || "";
+  if (document.activeElement !== $("cfgClient")) $("cfgClient").value = S.cfg.clientId || "";
+  renderGoogle();
   renderManage();
   DB.getMeta("lastSync", 0).then((t) => {
     const last = t ? new Date(t) : null;
@@ -58,12 +75,12 @@ export function initSettings() {
   $("setup").onsubmit = async (e) => {
     e.preventDefault();
     const url = $("cfgUrl").value.trim(), key = $("cfgKey").value;
-    if (!url || !key) { toast("請填入完整網址與密碼"); return; }
+    if (!url || (!key && !S.cfg.idToken)) { toast("請填入網址，並填密碼或先用 Google 登入"); return; }
     const v = validateUrl(url);
     if (!v.ok) { S.error = v.message; emit(); toast(v.message, { ms: 6000 }); return; }
     const wasDemo = S.cfg.demo;
     if (wasDemo) await resetLocalData([]);
-    S.cfg = { url, key, demo: false }; S.error = "";
+    S.cfg = { ...S.cfg, url, key, demo: false }; S.error = "";
     await DB.setMeta("cfg", S.cfg);
     emit(); toast("連線中…", { ms: 1500 });
     await refresh(); await flush();
@@ -78,20 +95,29 @@ export function initSettings() {
   $("cfgDisconnect").onclick = async () => {
     if (!confirm("中斷連線後，這支手機不會再同步。本機已有的資料會保留。要繼續嗎？")) return;
     const wasDemo = S.cfg.demo;
-    S.cfg = { url: "", key: "", demo: false }; S.error = "";
-    await DB.deleteMeta("cfg"); if (wasDemo) await resetLocalData([]); emit(); toast("已中斷連線");
+    const keepClient = S.cfg.clientId; try { await signOut(); } catch (e) { /* 忽略 */ }
+    S.cfg = { url: "", key: "", demo: false }; S.error = ""; if (keepClient) S.cfg.clientId = keepClient;
+    await DB.setMeta("cfg", S.cfg); if (wasDemo) await resetLocalData([]); emit(); toast("已中斷連線");
   };
+  $("cfgClient").onchange = async () => {
+    const v = $("cfgClient").value.trim();
+    if (v && !/^[\w-]+\.apps\.googleusercontent\.com$/.test(v)) { toast("用戶端 ID 格式不對，應以 .apps.googleusercontent.com 結尾"); return; }
+    S.cfg = { ...S.cfg, clientId: v }; await DB.setMeta("cfg", S.cfg); emit(); toast(v ? "已儲存用戶端 ID" : "已清除");
+  };
+  $("gOut").onclick = async () => { await signOut(); toast("已登出 Google"); };
   $("codeMake").onclick = async () => {
-    if (!S.cfg.url || !S.cfg.key) { toast("還沒有連線設定可以產生"); return; }
-    const code = btoa(unescape(encodeURIComponent(JSON.stringify({ u: S.cfg.url, k: S.cfg.key }))));
+    if (!S.cfg.url || !(S.cfg.key || S.cfg.clientId)) { toast("還沒有連線設定可以產生"); return; }
+    const code = btoa(unescape(encodeURIComponent(JSON.stringify({ u: S.cfg.url, k: S.cfg.key || "", c: S.cfg.clientId || "" }))));
     const out = $("codeOut"); out.value = code; out.hidden = false; out.focus(); out.select();
     try { await navigator.clipboard.writeText(code); toast("已複製設定代碼"); } catch (e) { toast("請長按代碼全選後拷貝"); }
   };
   $("codeApply").onclick = async () => {
     try {
       const o = JSON.parse(decodeURIComponent(escape(atob($("codeIn").value.trim()))));
-      if (!o.u || !o.k) throw new Error("bad");
-      $("cfgUrl").value = o.u; $("cfgKey").value = o.k; $("codeIn").value = "";
+      if (!o.u || !(o.k || o.c)) throw new Error("bad");
+      $("cfgUrl").value = o.u; $("cfgKey").value = o.k || ""; $("codeIn").value = "";
+      if (o.c) { S.cfg = { ...S.cfg, clientId: o.c }; await DB.setMeta("cfg", S.cfg); }
+      if (!o.k && !S.cfg.idToken) { emit(); toast("已套用網址與用戶端 ID，請在下方按「使用 Google 登入」"); return; }
       $("setup").requestSubmit();
     } catch (e) { toast("設定代碼不正確"); }
   };

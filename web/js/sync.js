@@ -46,7 +46,7 @@ export async function flush() {
     }
     S.error = "";
   } catch (e) {
-    S.error = e.fatal ? "密碼不正確，請到「設定」重新輸入" : (e.message || "同步失敗");
+    S.error = e.fatal ? e.message : (e.message || "同步失敗");
     if (!e.fatal) { clearTimeout(retryTimer); retryTimer = setTimeout(flush, RETRY_MS); }
   } finally { S.syncing = false; emit(); }
 }
@@ -67,7 +67,7 @@ export async function refresh() {
     await DB.setMeta("lastSync", Date.now());
     S.error = "";
   } catch (e) {
-    S.error = e.fatal ? "密碼不正確，請到「設定」重新輸入" : `讀取雲端失敗（${e.message}），先顯示上次的資料`;
+    S.error = e.fatal ? e.message : `讀取雲端失敗（${e.message}），先顯示上次的資料`;
   }
   emit();
 }

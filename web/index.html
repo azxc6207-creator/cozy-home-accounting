@@ -151,7 +151,7 @@
       <form id="setup" autocomplete="off">
         <label class="lbl" for="cfgUrl">Apps Script 網址（以 /exec 結尾）</label>
         <input id="cfgUrl" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec">
-        <label class="lbl" for="cfgKey">密碼（API_KEY）</label>
+        <label class="lbl" for="cfgKey">密碼（API_KEY；改用 Google 登入後可留空）</label>
         <input id="cfgKey" type="password" autocomplete="off">
         <div class="row-actions">
           <button type="submit" class="btn primary">連線</button>
@@ -162,6 +162,16 @@
           <button type="button" class="btn ghost" id="cfgDisconnect">中斷連線</button>
         </div>
       </form>
+    </section>
+
+    <section class="panel">
+      <h2>🔐 Google 登入（較安全）</h2>
+      <p class="hint">用你的 Google 帳號登入，只有 Apps Script 允許名單內的帳號能讀寫資料，不再需要共用密碼。設定步驟見 README。</p>
+      <label class="lbl" for="cfgClient">OAuth 用戶端 ID（Google Cloud 取得，公開資訊）</label>
+      <input id="cfgClient" type="text" inputmode="url" autocomplete="off" placeholder="123456-abc.apps.googleusercontent.com">
+      <div class="hint" id="gStatus"></div>
+      <div id="gBtn" class="g-btn"></div>
+      <div class="row-actions"><button type="button" class="btn ghost" id="gOut" hidden>登出 Google</button></div>
     </section>
 
     <section class="panel">

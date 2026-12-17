@@ -16,7 +16,7 @@ export const S = {
   error: "",
   persistent: true,
 };
-export const connected = () => S.cfg.demo || !!(S.cfg.url && S.cfg.key);
+export const connected = () => S.cfg.demo || !!(S.cfg.url && (S.cfg.key || S.cfg.idToken));
 
 const listeners = new Set();
 export const onChange = (fn) => listeners.add(fn);

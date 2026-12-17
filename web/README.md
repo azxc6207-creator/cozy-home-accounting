@@ -72,3 +72,19 @@ Siri 捷徑：用「開啟網址」動作開啟 `https://你的帳號.github.io/
 3. 更新 Code.gs 後重新部署新版本，第一次會要求授權「連線到外部服務」。
 4. App「設定 → 管理 → LINE 通知」勾選啟用，按「發送測試通知」確認。
 新增帳目（不含編輯）時會依序送出通知；沒設定 token 時會略過，不影響記帳。
+
+## Google 登入（較安全，選用）
+
+用 Google 帳號登入取代「密碼（API_KEY）」，只有你們兩人的 Gmail 能讀寫資料。**密碼登入預設仍可用**，確認 Google 登入在 iPhone 上正常後，才建議關閉密碼登入。
+
+1. Google Cloud Console → 建立專案 → 「API 和服務 → 憑證 → 建立憑證 → OAuth 用戶端 ID」，類型選「網頁應用程式」。
+2. 「已授權的 JavaScript 來源」填 `https://azxc6207-creator.github.io`（不含路徑）。
+3. 複製「用戶端 ID」（結尾是 `.apps.googleusercontent.com`）。它不是機密，貼到 App「設定 → Google 登入」欄位即可。
+4. Apps Script →「專案設定 → 指令碼屬性」新增：
+   - `GOOGLE_CLIENT_ID`：同上的用戶端 ID
+   - `ALLOWED_EMAILS`：允許的 Gmail，用逗號分隔（例如 `a@gmail.com,b@gmail.com`）。**不要寫進 GitHub。**
+5. 貼上新的 `Code.gs` → 「部署 → 管理部署 → 編輯 → 新版本」。第一次會要求授權「連線到外部服務」（驗證 Google 憑證用），請允許。
+6. 在 iPhone **Safari** 與**加入主畫面後的 App** 各自按「使用 Google 登入」測試（兩者儲存空間互相獨立）。
+7. 兩種模式都正常後，才可新增指令碼屬性 `DISABLE_KEY` = `1` 關閉密碼登入。若 Google 登入在主畫面模式不穩，請保留密碼登入。
+
+建議：不論是否關閉，都把 `API_KEY` 換成 24 字元以上的隨機字串。

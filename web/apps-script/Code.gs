@@ -22,13 +22,47 @@ function safeEq_(a, b) { // 固定時間比較，避免從回應時間猜密碼
   return d === 0;
 }
 
+// 驗證 Google ID Token：簽章與有效期由 Google 的 tokeninfo 端點檢查，這裡再檢查「發給哪個用戶端」「Email 是否已驗證」「是否在允許名單」。
+// 驗證結果最多快取 5 分鐘（以 Token 的雜湊當 key），避免每次請求都連到 Google。
+function verifyIdToken_(tok) {
+  var props = PropertiesService.getScriptProperties();
+  var cid = props.getProperty("GOOGLE_CLIENT_ID");
+  var allow = String(props.getProperty("ALLOWED_EMAILS") || "").toLowerCase().split(/[\s,;]+/).filter(String);
+  if (!cid || !allow.length) return { ok: false, error: "auth_not_configured" };
+  tok = String(tok || "");
+  if (tok.length > 4000 || tok.split(".").length !== 3) return { ok: false, error: "token_invalid" }; // 先擋掉明顯的垃圾，避免耗用 UrlFetch 額度
+  var cache = CacheService.getScriptCache();
+  var ck = "t:" + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, tok));
+  var hit = cache.get(ck);
+  if (hit) { var h = JSON.parse(hit); if (h.exp * 1000 > Date.now()) return { ok: true, email: h.email }; }
+  var res;
+  try { res = UrlFetchApp.fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(tok), { muteHttpExceptions: true }); }
+  catch (err) { console.error("tokeninfo: " + err); return { ok: false, error: "token_invalid" }; }
+  if (res.getResponseCode() !== 200) return { ok: false, error: "token_invalid" };
+  var t; try { t = JSON.parse(res.getContentText()); } catch (err) { return { ok: false, error: "token_invalid" }; }
+  var issOk = t.iss === "accounts.google.com" || t.iss === "https://accounts.google.com";
+  if (t.aud !== cid || !issOk || String(t.email_verified) !== "true" || Number(t.exp) * 1000 <= Date.now()) return { ok: false, error: "token_invalid" };
+  var email = String(t.email || "").toLowerCase();
+  if (allow.indexOf(email) < 0) return { ok: false, error: "email_not_allowed" };
+  cache.put(ck, JSON.stringify({ email: email, exp: Number(t.exp) }), 300);
+  return { ok: true, email: email };
+}
+
 function doPost(e) {
   var p;
   try { p = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: "bad_request" }); }
-  var key = PropertiesService.getScriptProperties().getProperty("API_KEY");
-  if (!key || !p || !safeEq_(p.key, key)) {
-    Utilities.sleep(2000); // 密碼錯誤時延遲回應，讓暴力猜密碼變得很慢（不鎖帳號，避免被別人故意鎖死你）
-    return out_({ ok: false, error: "unauthorized" });
+  var props = PropertiesService.getScriptProperties();
+  if (p && p.idToken) {
+    var v = verifyIdToken_(p.idToken);
+    if (!v.ok) return out_({ ok: false, error: v.error });
+  } else {
+    // 密碼登入（過渡用）。在指令碼屬性加上 DISABLE_KEY = 1 即可完全關閉這條路
+    if (props.getProperty("DISABLE_KEY") === "1") return out_({ ok: false, error: "key_disabled" });
+    var key = props.getProperty("API_KEY");
+    if (!key || !p || !safeEq_(p.key, key)) {
+      Utilities.sleep(2000); // 密碼錯誤時延遲回應，讓暴力猜密碼變得很慢（不鎖帳號，避免被別人故意鎖死你）
+      return out_({ ok: false, error: "unauthorized" });
+    }
   }
   if (p.action === "notify") return out_(notify_(p.message));
   var lock = LockService.getScriptLock();

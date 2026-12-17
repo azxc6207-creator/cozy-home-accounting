@@ -162,3 +162,5 @@ input[aria-invalid=true]{border-color:var(--red)}
 @keyframes drift3{from{transform:translate(0,0) scale(1)}to{transform:translate(80px,-70px) scale(1.2)}}
 @keyframes floatUp{0%{transform:translateY(0) rotate(-10deg);opacity:0}12%{opacity:.3}85%{opacity:.3}100%{transform:translateY(-115vh) rotate(25deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){.bg-anim .f{display:none}}
+.g-btn{display:flex;justify-content:center;min-height:0;margin:8px 0}
+#gStatus{white-space:pre-line}

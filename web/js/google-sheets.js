@@ -1,5 +1,6 @@
 // 與 Google Apps Script（讀寫你自己的 Google 試算表）溝通
 import { API_TIMEOUT_MS } from "./config.js";
+import { getAuth } from "./authentication.js";
 
 export class ApiError extends Error {
   /** kind：url｜timeout｜offline｜blocked｜permission｜http｜format｜script｜sheet｜auth｜busy｜server */
@@ -39,7 +40,11 @@ async function classifyNetworkFailure(url) {
 }
 
 const SERVER_ERRORS = {
-  unauthorized: ["密碼不正確", "auth", true],
+  unauthorized: ["密碼不正確，請到「設定」重新輸入", "auth", true],
+  key_disabled: ["雲端已停用密碼登入，請改用 Google 登入", "auth", true],
+  token_invalid: ["Google 登入已失效，請到「設定」重新登入", "auth", true],
+  email_not_allowed: ["這個 Google 帳號不在允許名單中（請確認 Apps Script 的 ALLOWED_EMAILS）", "auth", true],
+  auth_not_configured: ["Apps Script 還沒設定 GOOGLE_CLIENT_ID 與 ALLOWED_EMAILS", "auth", true],
   busy: ["雲端忙碌中（另一台裝置正在存檔），稍後會自動重試", "busy"],
   bad_request: ["Apps Script 收到無法解析的請求（前端與 Code.gs 版本可能不一致，請重新部署最新的 Code.gs）", "script"],
   unknown_action: ["Apps Script 不認得這個操作：部署的 Code.gs 太舊，請「管理部署作業 → 編輯 → 新版本 → 部署」", "script"],
@@ -50,10 +55,12 @@ const SERVER_ERRORS = {
 
 /** 所有請求都用 POST + text/plain：這樣瀏覽器不會送出 CORS 預檢（Apps Script 不支援預檢請求） */
 export async function callApi(cfg, action, payload = {}) {
-  if (!cfg || !cfg.url || !cfg.key) throw new ApiError("尚未設定連線", { fatal: true, kind: "url" });
+  if (!cfg || !cfg.url || !(cfg.key || cfg.idToken)) throw new ApiError("尚未設定連線", { fatal: true, kind: "url" });
   const v = validateUrl(cfg.url);
   if (!v.ok) { diag(action, "url"); throw new ApiError(v.message, { kind: "url" }); }
   const host = new URL(cfg.url).hostname;
+  const auth = await getAuth(cfg);
+  if (!auth) { diag(action, "auth"); throw new ApiError("Google 登入已過期，請到「設定」按「使用 Google 登入」重新登入", { fatal: true, kind: "auth" }); }
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), API_TIMEOUT_MS);
   let res;
@@ -61,7 +68,7 @@ export async function callApi(cfg, action, payload = {}) {
     res = await fetch(cfg.url, {
       method: "POST", redirect: "follow", signal: ctl.signal,
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ key: cfg.key, action, ...payload }),
+      body: JSON.stringify({ ...auth, action, ...payload }),
     });
   } catch (e) {
     clearTimeout(timer);

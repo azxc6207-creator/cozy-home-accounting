@@ -66,6 +66,7 @@ async function init() {
   initFilters();
   initEntrySheet({ saved: () => {}, settingsPage: () => showPage("settings") });
   initStats(); initSettle(); initMemo();
+  document.addEventListener("cozy-auth", () => { toast("已登入 Google"); syncAll(); });
   initSettings();
   onChange(rerender);
   document.querySelectorAll(".nav-btn").forEach((b) => (b.onclick = () => showPage(b.dataset.page)));
