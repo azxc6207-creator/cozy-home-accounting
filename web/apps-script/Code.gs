@@ -107,7 +107,7 @@ function notify_(message) {
 }
 
 // 瀏覽器直接開網址時的說明（不洩漏資料）
-function doGet() { return ContentService.createTextOutput("小窩記帳 API 運作中"); }
+function doGet() { return ContentService.createTextOutput("小窩記帳 API v2"); }
 
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
