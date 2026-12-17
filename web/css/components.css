@@ -140,8 +140,8 @@ input[aria-invalid=true]{border-color:var(--red)}
 .cal-day .n{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background .12s}
 .cal-day:active .n{background:var(--soft2)}
 .cal-day.sel .n{background:var(--soft2);box-shadow:0 0 0 2.5px var(--orange)}
-.cal-day.today .n{background:var(--today-bg);color:var(--today-ink);font-weight:800}
-.cal-day.today.sel .n{background:var(--today-bg);box-shadow:0 0 0 2.5px var(--orange)}
+.cal-day.today .n{color:var(--today-bg);font-weight:900}
+.cal-day.today.sel .n{background:var(--soft2);box-shadow:0 0 0 2.5px var(--orange)}
 .cal-day.has::after{content:"";position:absolute;bottom:0;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--dot)}
 .month-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
 .month-btn{min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font-size:17px;font-weight:700}
