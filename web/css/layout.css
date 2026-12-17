@@ -3,7 +3,7 @@
 .sync{margin:6px 0;min-height:20px;font-size:14px;color:var(--muted)}
 .sync.err{color:var(--orange-d);font-weight:700}
 /* 所有分頁的方框（卡片）間距統一由這裡控制：12px */
-main{max-width:480px;margin:0 auto;padding:calc(14px + var(--safe-t)) 14px 12px;display:flex;flex-direction:column;gap:var(--gap)}
+main{max-width:480px;margin:0 auto;padding:var(--top-pad) 14px 12px;display:flex;flex-direction:column;gap:var(--gap)}
 
 .bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;
   background:var(--nav-bg);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);

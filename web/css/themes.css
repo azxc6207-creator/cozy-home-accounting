@@ -140,3 +140,6 @@ html[data-theme="lavender"]{background:#F8E5F0}
 html[data-theme="mist"]{background:#EEF3FD}
 html[data-theme="classic"]{background:#FFF6E0}
 @media (prefers-reduced-motion:reduce){.bg-anim .fl,.bg-anim .cl{display:none}}
+
+/* 背景圖主題：頁面上方預留頂部插圖的空間（約為畫面寬度的 27%），不被第一張卡片蓋住 */
+:is([data-theme="sakura"],[data-theme="sky"],[data-theme="green"],[data-theme="lavender"],[data-theme="mist"]){--top-pad:calc(min(100vw,480px) * .27 + 6px)}
