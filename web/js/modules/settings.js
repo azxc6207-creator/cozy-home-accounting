@@ -70,7 +70,14 @@ function initThemes() {
     b.type = "button"; b.className = "theme-card"; b.dataset.theme = t.id; b.setAttribute("role", "radio");
     b.innerHTML = `<span class="sw">${t.sw.map((c) => `<i style="background:${c}"></i>`).join("")}</span><span class="tn"></span><span class="ts"></span><span class="ck" hidden>✅</span>`;
     b.querySelector(".tn").textContent = t.name; b.querySelector(".ts").textContent = t.sub;
-    b.onclick = () => applyTheme(t.id, { save: true });
+    b.onclick = () => {
+      const same = t.id === getTheme();
+      applyTheme(t.id, { save: true });
+      if (same) return;                       // 點目前的主題：只記住，不重新載入
+      // iOS（Safari 與主畫面）不會在頁面執行中重新判斷上方狀態列顏色，所以重新載入一次；回來後仍停在設定頁同一位置
+      try { sessionStorage.setItem("cozy-reopen", JSON.stringify({ page: "settings", y: window.scrollY })); } catch { /* 無法記住位置就回到預設頁 */ }
+      setTimeout(() => location.reload(), 220);
+    };
     grid.append(b);
   });
   const mark = () => grid.querySelectorAll(".theme-card").forEach((b) => {
