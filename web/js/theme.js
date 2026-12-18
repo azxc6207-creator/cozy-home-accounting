@@ -82,6 +82,8 @@ function setBarColor() {
   document.querySelectorAll('meta[name="theme-color"]').forEach((x) => x.remove());
   const meta = document.createElement("meta"); meta.name = "theme-color"; meta.content = hex;
   document.head.append(meta);
+  // iOS Safari 不一定在頁面執行中重讀顏色：輕推 1px 並還原，促使它重新判斷上方狀態列
+  requestAnimationFrame(() => { const y = window.scrollY; window.scrollTo(0, y + 1); window.scrollTo(0, y); });
 }
 
 export function applyTheme(id, { save = false } = {}) {

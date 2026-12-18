@@ -136,12 +136,12 @@
 @media (min-width:481px){.bg-anim,.art{left:50%;right:auto;width:480px;transform:translateX(-50%)}}
 /* 下拉／上拉到邊緣時露出的底色：與背景圖同色，不會閃白 */
 html{overscroll-behavior:none}
-html[data-theme="sakura"]{background:#FDE9E1}
-html[data-theme="sky"]{background:#E3EEFD}
-html[data-theme="green"]{background:#F3EECC}
-html[data-theme="lavender"]{background:#F8E5F0}
-html[data-theme="mist"]{background:#EEF3FD}
-html[data-theme="classic"]{background:#FFF6E0}
+html[data-theme="sakura"]{--bar:#FDE9E1;background:var(--bar)}
+html[data-theme="sky"]{--bar:#E3EEFD;background:var(--bar)}
+html[data-theme="green"]{--bar:#F3EECC;background:var(--bar)}
+html[data-theme="lavender"]{--bar:#F8E5F0;background:var(--bar)}
+html[data-theme="mist"]{--bar:#EEF3FD;background:var(--bar)}
+html[data-theme="classic"]{--bar:#FFF6E0;background:var(--bar)}
 @media (prefers-reduced-motion:reduce){.bg-anim .fl,.bg-anim .cl{display:none}}
 
 /* 背景圖主題：頁面上方預留頂部插圖的空間（約為畫面寬度的 22%），不被第一張卡片蓋住 */
@@ -180,3 +180,5 @@ html[data-theme="classic"]{background:#FFF6E0}
 #page-home .cal-day .n{width:34px;height:34px;width:clamp(30px,4.4svh,36px);height:clamp(30px,4.4svh,36px)}
 #page-home .summary .card{padding:8px 8px}
 #page-home .fold-panel summary{min-height:44px}
+
+#barFill{position:fixed;top:0;left:0;right:0;height:max(var(--safe-t),4px);background:var(--bar,var(--bg));z-index:21;pointer-events:none}

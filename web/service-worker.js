@@ -1,7 +1,7 @@
 /* 小窩記帳 Service Worker：離線開啟基本介面。
  * 每次發布新版：1) 改下面 VERSION  2) 改 js/config.js 的 APP_VERSION，使用者會看到「有新版本」提示。
  * 只快取本站的程式與圖示；Google Apps Script 的請求一律走網路（不快取），使用者資料在 IndexedDB，不受更新影響。 */
-const VERSION = "1.13.0";
+const VERSION = "1.13.1";
 const CACHE = `cozy-shell-${VERSION}`;
 const SHELL = [
   "./", "index.html", "manifest.json",
