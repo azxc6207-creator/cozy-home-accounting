@@ -74,11 +74,21 @@ function startTrack() {
   track();
 }
 
+// 瀏覽器上方狀態列顏色：iOS 只改 content 常不會重畫，所以整個換掉 <meta>，並用 #RRGGBB 格式
+function setBarColor() {
+  const m = getComputedStyle(document.documentElement).backgroundColor.match(/\d+/g);
+  if (!m) return;
+  const hex = "#" + m.slice(0, 3).map((n) => (+n).toString(16).padStart(2, "0")).join("");
+  document.querySelectorAll('meta[name="theme-color"]').forEach((x) => x.remove());
+  const meta = document.createElement("meta"); meta.name = "theme-color"; meta.content = hex;
+  document.head.append(meta);
+}
+
 export function applyTheme(id, { save = false } = {}) {
   startTrack();
   const t = THEMES.find((x) => x.id === id) || THEMES[0];
   document.documentElement.dataset.theme = t.id;
-  const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = getComputedStyle(document.documentElement).backgroundColor || t.sw[0]; // 瀏覽器上方狀態列色，與下拉露出的底色一致
+  setBarColor();
   PALETTE.splice(0, PALETTE.length, ...t.pal);
   buildDecor(t.decor);
   if (save) { try { localStorage.setItem(KEY, t.id); } catch { /* 儲存失敗仍可使用本次 */ } }

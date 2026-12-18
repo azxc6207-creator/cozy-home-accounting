@@ -8,15 +8,21 @@ main{max-width:480px;margin:0 auto;padding:var(--top-pad) 14px 12px;display:flex
 .bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;
   background:var(--nav-bg);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);
   padding:6px 8px calc(6px + var(--safe-b))}
-.nav-btn{flex:1;max-width:200px;min-height:var(--nav-h);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+.nav-btn{position:relative;z-index:1;flex:1;max-width:200px;min-height:var(--nav-h);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   background:none;border:none;border-radius:14px;color:var(--muted);font-size:13px;font-weight:700}
 .nav-btn .ic{font-size:22px;line-height:1}
-.nav-btn.on{color:var(--orange-d);background:var(--soft)}
+.nav-btn.on{color:var(--orange-d)}
+/* 選取框：會滑到被點的按鈕位置 */
+.nav-pill{position:absolute;z-index:0;top:6px;left:0;width:0;height:var(--nav-h);background:var(--soft);border-radius:14px;pointer-events:none;transition:transform .4s cubic-bezier(.4,.1,.2,1),width .4s cubic-bezier(.4,.1,.2,1)}
+.nav-pill.no-anim{transition:none}
+/* 換頁滑動期間避免出現橫向捲軸 */
+html.sliding{overflow-x:hidden}
 .nav-btn:active{transform:scale(.96)}
 
 .fab{position:fixed;right:max(16px,var(--safe-r));bottom:calc(var(--nav-h) + var(--safe-b) + 22px);width:60px;height:60px;border-radius:30px;border:none;
   background:var(--orange);color:var(--fab-ink);font-size:32px;font-weight:900;box-shadow:0 6px 16px rgba(184,57,10,.35);z-index:30}
 .fab:active{transform:scale(.92)}
+.fab[hidden]{display:none}
 
 .sheet-wrap{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
 .backdrop{position:absolute;inset:0;background:rgba(61,50,44,.45)}
@@ -24,4 +30,9 @@ main{max-width:480px;margin:0 auto;padding:var(--top-pad) 14px 12px;display:flex
   border-radius:20px 20px 0 0;padding:16px 16px calc(16px + var(--safe-b));-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .sheet-title{font-weight:900;font-size:20px;color:var(--orange-d);margin-bottom:8px}
 .sheet-actions{display:flex;gap:8px;margin-top:16px}
-@media (prefers-reduced-motion:no-preference){.sheet{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}}
+@media (prefers-reduced-motion:no-preference){
+  .sheet{animation:up .6s cubic-bezier(.3,.5,.3,1)}
+  .backdrop{animation:fadeIn .6s ease-out}
+  @keyframes up{from{transform:translateY(100%);opacity:.4}to{transform:none;opacity:1}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+}

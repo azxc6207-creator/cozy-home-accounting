@@ -65,7 +65,6 @@
       <div id="empty" class="empty" hidden></div>
     </section>
   </main>
-  <button class="fab" id="fab" aria-label="新增一筆">＋</button>
 </div>
 
 <div id="page-stats" class="page" hidden>
@@ -210,6 +209,9 @@
     </section>
   </main>
 </div>
+
+<!-- 「＋」放在頁面外面：換頁滑動時不會被頁面的位移帶著跑 -->
+<button class="fab" id="fab" aria-label="新增一筆" hidden>＋</button>
 
 <nav class="bottom-nav" aria-label="主要導覽">
   <button class="nav-btn on" data-page="home" aria-current="page"><span class="ic">🏠</span><span>明細</span></button>

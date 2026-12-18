@@ -16,16 +16,53 @@ import { initSettle, renderSettle } from "./modules/settle.js";
 import { initMemo, renderMemo } from "./modules/memo.js";
 import { initSettings, renderSettings } from "./modules/settings.js";
 import { applyTheme, getTheme } from "./theme.js";
+import { initAccordion } from "./accordion.js";
 
 let page = "home";
+const ORDER = ["home", "stats", "settle", "memo", "settings"];
+const SLIDE_MS = 380, SLIDE_EASE = "cubic-bezier(.4,.1,.2,1)";
+let endSlide = null, shown = false;
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// 底部導覽的選取框：滑到被點的按鈕下
+function movePill(animate) {
+  const nav = document.querySelector(".bottom-nav"), on = nav.querySelector(".nav-btn.on");
+  let pill = nav.querySelector(".nav-pill");
+  if (!pill) { pill = document.createElement("span"); pill.className = "nav-pill"; pill.setAttribute("aria-hidden", "true"); nav.prepend(pill); }
+  pill.classList.toggle("no-anim", !animate);
+  pill.style.width = `${on.offsetWidth}px`;
+  pill.style.transform = `translateX(${on.offsetLeft}px)`;
+}
+
+// 換頁：舊頁滑出、新頁滑入（往右邊的分頁就向左滑）
+function slide(from, to) {
+  const dir = ORDER.indexOf(to) > ORDER.indexOf(from) ? 1 : -1;
+  const oldEl = $(`page-${from}`), newEl = $(`page-${to}`), y = window.scrollY;
+  document.documentElement.classList.add("sliding");
+  newEl.hidden = false;
+  Object.assign(oldEl.style, { position: "fixed", top: `${-y}px`, left: "0", right: "0", zIndex: "5" });
+  window.scrollTo(0, 0);
+  const opt = { duration: SLIDE_MS, easing: SLIDE_EASE };
+  const a1 = oldEl.animate([{ transform: "translateX(0)", opacity: 1 }, { transform: `translateX(${-dir * 100}%)`, opacity: 0.2 }], opt);
+  const a2 = newEl.animate([{ transform: `translateX(${dir * 100}%)`, opacity: 0.2 }, { transform: "translateX(0)", opacity: 1 }], opt);
+  const done = () => { a1.cancel(); a2.cancel(); oldEl.hidden = true; oldEl.removeAttribute("style"); document.documentElement.classList.remove("sliding"); endSlide = null; };
+  endSlide = done;
+  a2.onfinish = () => { if (endSlide === done) done(); };
+}
+
 function showPage(name) {
-  page = name;
-  ["home", "stats", "settle", "memo", "settings"].forEach((p) => { $(`page-${p}`).hidden = name !== p; });
+  if (endSlide) endSlide();                    // 上一個滑動還沒結束就直接收尾
+  const prev = page; page = name;
   document.querySelectorAll(".nav-btn").forEach((b) => {
     const on = b.dataset.page === name; b.classList.toggle("on", on);
     if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   });
-  window.scrollTo(0, 0);
+  const animate = shown && prev !== name && !reducedMotion();
+  if (animate) slide(prev, name);
+  else { ORDER.forEach((p) => { $(`page-${p}`).hidden = name !== p; }); window.scrollTo(0, 0); }
+  $("fab").hidden = name !== "home";
+  movePill(animate || (shown && !reducedMotion()));
+  shown = true;
   rerender();
 }
 
@@ -72,7 +109,10 @@ async function init() {
   document.addEventListener("cozy-auth", () => { toast("已登入 Google"); syncAll(); });
   initSettings();
   onChange(rerender);
+  initAccordion();
   document.querySelectorAll(".nav-btn").forEach((b) => (b.onclick = () => showPage(b.dataset.page)));
+  window.addEventListener("resize", () => movePill(false));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => movePill(false));
 
   showPage(connected() ? "home" : "settings");
   $("voiceForm").onsubmit = (e) => { e.preventDefault(); const v = $("voiceIn").value; $("voiceIn").value = ""; startVoice(v); };
