@@ -48,9 +48,9 @@
 
     <div id="budgets"></div>
 
-    <section class="panel filters">
-      <button class="link-btn" id="toggleFilter" aria-expanded="false" aria-controls="filterPanel">🔍 篩選查詢 <span id="filterBadge"></span></button>
-      <div class="filter-panel" id="filterPanel" hidden>
+    <details class="panel fold-panel filters" id="filterBox">
+      <summary>🔍 篩選查詢 <span id="filterBadge"></span></summary>
+      <div class="filter-panel" id="filterPanel">
         <div class="lbl">成員</div>
         <div class="chips" id="fMember"></div>
         <div class="lbl">類別</div>
@@ -59,7 +59,7 @@
         <input id="fKw" type="search" enterkeyhint="search" placeholder="輸入關鍵字" autocomplete="off">
         <button class="btn ghost" id="fReset" type="button">↺ 重置全部</button>
       </div>
-    </section>
+    </details>
 
     <section class="panel" id="dayPanel" aria-label="當天明細">
       <div class="day-head" id="dayHead"></div>
@@ -148,8 +148,9 @@
       <div class="theme-grid" id="themeGrid" role="radiogroup" aria-label="介面主題"></div>
     </details>
 
-    <section class="panel">
-      <h2>雲端連線</h2>
+    <details class="panel fold-panel" id="connFold">
+      <summary>☁️ 雲端連線與 Google 登入</summary>
+      <h3 class="sub-h">雲端連線</h3>
       <p class="hint" id="connState"></p>
       <p class="sync" id="syncStatus" role="status"></p>
       <form id="setup" autocomplete="off">
@@ -166,20 +167,17 @@
           <button type="button" class="btn ghost" id="cfgDisconnect">中斷連線</button>
         </div>
       </form>
-    </section>
-
-    <section class="panel">
-      <h2>🔐 Google 登入（較安全）</h2>
+      <h3 class="sub-h">🔐 Google 登入（較安全）</h3>
       <p class="hint">用你的 Google 帳號登入，只有 Apps Script 允許名單內的帳號能讀寫資料，不再需要共用密碼。設定步驟見 README。</p>
       <label class="lbl" for="cfgClient">OAuth 用戶端 ID（Google Cloud 取得，公開資訊）</label>
       <input id="cfgClient" type="text" inputmode="url" autocomplete="off" placeholder="123456-abc.apps.googleusercontent.com">
       <div class="hint" id="gStatus"></div>
       <div id="gBtn" class="g-btn"></div>
       <div class="row-actions"><button type="button" class="btn ghost" id="gOut" hidden>登出 Google</button></div>
-    </section>
+    </details>
 
-    <section class="panel">
-      <h2>換裝置／加入主畫面時</h2>
+    <details class="panel fold-panel" id="deviceFold">
+      <summary>📲 換裝置／加入主畫面時</summary>
       <p class="hint">Safari 和「加入主畫面」的 App 資料是分開的，加入主畫面後要重新連線。用設定代碼可以免重打：先在已連線的地方按「產生」，再到新的地方貼上。<strong>代碼內含密碼，請勿分享給別人。</strong></p>
       <div class="row-actions">
         <button type="button" class="btn" id="codeMake">產生設定代碼</button>
@@ -188,21 +186,21 @@
       <label class="lbl" for="codeIn">貼上設定代碼</label>
       <input id="codeIn" type="text" autocomplete="off" placeholder="貼上後按「套用」">
       <div class="row-actions"><button type="button" class="btn" id="codeApply">套用</button></div>
-    </section>
+    </details>
 
-    <section class="panel">
-      <h2>管理</h2>
+    <details class="panel fold-panel" id="manageFold">
+      <summary>🛠️ 管理</summary>
       <p class="hint">成員、分類、預算、專案、固定收支、儲蓄目標。修改會同步到 Google 試算表的設定列；刪除成員或分類不會改動已記的帳。</p>
       <div id="manage"></div>
-    </section>
+    </details>
 
-    <section class="panel">
-      <h2>備份與匯入</h2>
+    <details class="panel fold-panel" id="backupFold">
+      <summary>💾 備份與匯入</summary>
       <p class="hint">JSON 含帳目與設定，建議定期備份。匯入只會補上目前沒有的紀錄（以 ID 判斷），不會覆蓋或刪除現有資料。</p>
       <div class="btn-row"><button class="btn" type="button" id="bkJson">匯出 JSON（完整）</button><button class="btn" type="button" id="bkCsv">匯出 CSV（Excel）</button></div>
       <label class="btn file-btn" for="bkFile">匯入 JSON／CSV</label><input type="file" id="bkFile" accept=".json,.csv,application/json,text/csv" hidden>
       <div class="hint" id="bkMsg"></div>
-    </section>
+    </details>
 
     <section class="panel">
       <h2>關於</h2>

@@ -189,3 +189,9 @@ html.cover::after{opacity:1}
 html.nofade::after{transition:none}
 @media (prefers-reduced-motion:reduce){html::after{transition:none}}
 .fold-panel .hint{margin-top:2px}
+
+/* 設定頁／明細頁的摺疊框 */
+.fold-panel[open]>summary{margin-bottom:4px}
+.fold-panel>.sub-h{font-size:16px;color:var(--orange-d);margin:10px 0 4px}
+.fold-panel>.sub-h:first-of-type{margin-top:4px}
+#manage{margin-top:4px}

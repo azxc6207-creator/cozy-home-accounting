@@ -12,11 +12,7 @@ export function renderFilterChips() {
 }
 
 export function initFilters() {
-  $("toggleFilter").onclick = () => {
-    const p = $("filterPanel"); p.hidden = !p.hidden;
-    $("toggleFilter").setAttribute("aria-expanded", String(!p.hidden));
-    if (!p.hidden) renderFilterChips();
-  };
+  $("filterBox").addEventListener("toggle", () => { if ($("filterBox").open) renderFilterChips(); });
   $("fKw").oninput = (e) => { S.filter.kw = e.target.value; emit(); };
   $("fReset").onclick = () => { S.filter = { member: "", cat: "", kw: "" }; $("fKw").value = ""; renderFilterChips(); emit(); };
 }

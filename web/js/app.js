@@ -67,7 +67,7 @@ function showPage(name) {
 }
 
 function rerender() {
-  if (page === "home") { renderHome(); if (!$("filterPanel").hidden) renderFilterChips(); }
+  if (page === "home") { renderHome(); if ($("filterBox").open) renderFilterChips(); }
   else if (page === "stats") renderStats();
   else if (page === "settle") renderSettle();
   else if (page === "memo") renderMemo();

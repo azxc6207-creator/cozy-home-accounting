@@ -41,13 +41,24 @@ export async function openEntry(row, prefill = null) {
   setAmtError("");
   updateHint();
   renderChips();
+  clearTimeout(closeTimer); closeTimer = 0; $("sheetWrap").classList.remove("closing");
   $("sheetWrap").hidden = false;
   document.body.classList.add("modal-open");
   if (prefill && prefill.notes && prefill.notes.length) { setAmtError(`⚠️ ${prefill.notes.join("；")}`); }
   if (!row && !(prefill && prefill.amount)) setTimeout(() => $("fAmt").focus(), 60);
 }
 
-export function closeEntry() { $("sheetWrap").hidden = true; document.body.classList.remove("modal-open"); editing = null; }
+let closeTimer = 0;
+const finishClose = () => { clearTimeout(closeTimer); closeTimer = 0; const w = $("sheetWrap"); w.hidden = true; w.classList.remove("closing"); document.body.classList.remove("modal-open"); };
+export function closeEntry() { finishClose(); editing = null; }
+/** 按「取消」或點背景：淡出約 0.3 秒後才關閉（系統設為減少動態效果時直接關） */
+export function closeEntryFade() {
+  const w = $("sheetWrap");
+  if (w.hidden || closeTimer) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { closeEntry(); return; }
+  w.classList.add("closing"); editing = null;
+  closeTimer = setTimeout(finishClose, 300);
+}
 
 function setAmtError(msg) { const h = $("calcHint"); h.textContent = msg; h.classList.toggle("bad", !!msg); if (msg) $("fAmt").setAttribute("aria-invalid", "true"); else $("fAmt").removeAttribute("aria-invalid"); }
 function updateHint() {
@@ -95,8 +106,8 @@ export function initEntrySheet({ saved, settingsPage }) {
   [...$("typeSeg").children].forEach((b) => (b.onclick = () => { form.type = b.dataset.v; form.cat = catsFor(form.type)[0]; renderChips(); }));
   $("fAmt").oninput = updateHint;
   $("sheet").onsubmit = save;
-  $("sCancel").onclick = closeEntry;
-  $("sheetBackdrop").onclick = closeEntry;
+  $("sCancel").onclick = closeEntryFade;
+  $("sheetBackdrop").onclick = closeEntryFade;
   $("sDelete").onclick = del;
   $("fab").onclick = () => openEntry(null);
   // iOS 鍵盤彈出會縮小可視區：讓表單高度跟著縮，並把正在輸入的欄位捲到看得見的位置

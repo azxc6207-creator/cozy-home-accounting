@@ -14,7 +14,7 @@ import { THEMES, getTheme, applyTheme } from "../theme.js";
 
 const isStandalone = () => window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
 
-let gBtnFor = "";
+let gBtnFor = "", connAuto = false;
 function renderGoogle() {
   const c = S.cfg, st = $("gStatus");
   if (c.idToken) {
@@ -30,6 +30,7 @@ function renderGoogle() {
 }
 
 export function renderSettings() {
+  if (!connAuto) { connAuto = true; if (!connected()) $("connFold").open = true; }   // 還沒連線時，連線框一開始就是展開的
   const st = $("connState");
   st.textContent = S.cfg.demo ? "目前是示範模式：資料只存在這支手機，不會上傳。"
     : connected() ? (S.error ? `已設定連線，但：${S.error}` : "已連線到你的 Google 試算表。")
