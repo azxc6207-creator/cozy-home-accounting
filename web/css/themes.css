@@ -172,11 +172,11 @@ html[data-theme="classic"]{background:#FFF6E0}
 /* 首頁緊湊化（1.12.1）：只動首頁，卡片與月曆高度隨螢幕高度（svh，固定不跳動）在範圍內調整 */
 #page-home main{gap:8px}
 #page-home .calendar{padding:6px 10px 8px}
-#page-home .cal-head{grid-template-columns:40px minmax(0,1fr) 40px;margin-bottom:2px}
-#page-home .cal-nav,#page-home .cal-title{min-height:40px;height:40px}
+#page-home .cal-head{grid-template-columns:44px minmax(0,1fr) 44px;margin-bottom:2px}
+#page-home .cal-nav,#page-home .cal-title{min-height:44px;height:44px} /* 觸控區維持 44px（專案規範） */
 #page-home .cal-week{padding:5px 0}
 #page-home .cal-grid{margin-top:4px;row-gap:0}
 #page-home .cal-day{height:38px;height:clamp(34px,5svh,40px);font-size:18px}
 #page-home .cal-day .n{width:34px;height:34px;width:clamp(30px,4.4svh,36px);height:clamp(30px,4.4svh,36px)}
 #page-home .summary .card{padding:8px 8px}
-#page-home .fold-panel summary{min-height:40px}
+#page-home .fold-panel summary{min-height:44px}

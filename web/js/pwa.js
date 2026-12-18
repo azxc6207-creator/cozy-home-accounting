@@ -1,5 +1,7 @@
 // PWA：註冊 Service Worker、偵測新版本（更新不會清除 IndexedDB 裡的資料）
 let registration = null;
+let applyFn = null;   // 目前可套用的更新（有新版本時才有）
+export const getApply = () => applyFn;
 
 export async function initPwa({ onUpdateReady }) {
   if (!("serviceWorker" in navigator)) return null;
@@ -7,7 +9,7 @@ export async function initPwa({ onUpdateReady }) {
     registration = await navigator.serviceWorker.register("./service-worker.js");
   } catch (e) { console.warn("Service Worker 註冊失敗", e); return null; }
 
-  const offer = (worker) => onUpdateReady(() => worker.postMessage({ type: "SKIP_WAITING" }));
+  const offer = (worker) => { applyFn = () => worker.postMessage({ type: "SKIP_WAITING" }); onUpdateReady(applyFn); };
   if (registration.waiting && navigator.serviceWorker.controller) offer(registration.waiting);
   registration.addEventListener("updatefound", () => {
     const w = registration.installing; if (!w) return;
@@ -24,5 +26,6 @@ export async function initPwa({ onUpdateReady }) {
 export async function checkForUpdate() {
   if (!registration) return "unsupported";
   try { await registration.update(); } catch (e) { return "error"; }
-  return registration.waiting ? "ready" : "latest";
+  if (registration.waiting) { const w = registration.waiting; applyFn = () => w.postMessage({ type: "SKIP_WAITING" }); return "ready"; }
+  return "latest";
 }

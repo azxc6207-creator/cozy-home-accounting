@@ -5,7 +5,7 @@ import { $, chipGroup, todayStr, pad } from "../utils.js";
 import { DB } from "../database.js";
 import { flush, refresh } from "../sync.js";
 import { APP_VERSION, COLS } from "../config.js";
-import { checkForUpdate } from "../pwa.js";
+import { checkForUpdate, getApply } from "../pwa.js";
 import { toast } from "./toast.js";
 import { exportJson, exportCsv, importText } from "../backup.js";
 import { renderManage } from "./manage.js";
@@ -142,6 +142,7 @@ export function initSettings() {
   };
   $("checkUpdate").onclick = async () => {
     const r = await checkForUpdate();
+    if (r === "ready" && getApply()) { toast("有新版本可以使用", { action: getApply(), actionLabel: "更新", ms: 60000 }); return; }
     toast(r === "ready" ? "有新版本，請按提示更新" : r === "latest" ? "已經是最新版本" : r === "unsupported" ? "這個瀏覽器不支援離線更新" : "檢查失敗，請稍後再試");
   };
 }
