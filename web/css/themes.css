@@ -131,7 +131,7 @@
 :root{--art-w:min(100vw,480px);--art-top-h:calc(var(--art-w) * .2173);--art-bot-h:calc(var(--art-w) * .32);--art-lift:calc(var(--nav-h) + 12px + var(--safe-b))}
 .art{display:none;position:fixed;left:0;right:0;z-index:20;pointer-events:none;background-repeat:no-repeat;background-size:100% auto}
 .art-top{top:0;height:var(--art-top-h);background-position:center top}
-.art-bot{bottom:var(--art-lift);height:var(--art-bot-h);background-position:center bottom} /* 高度小於原圖比例（.3694）：只裁掉圖片上方的空白漸層 */
+.art-bot{bottom:var(--art-lift);height:var(--art-bot-h);background-position:center bottom}
 @media (min-width:481px){.bg-anim,.art{left:50%;right:auto;width:480px;transform:translateX(-50%)}}
 /* 下拉／上拉到邊緣時露出的底色：與背景圖同色，不會閃白 */
 html{overscroll-behavior:none}
@@ -147,28 +147,26 @@ html[data-theme="classic"]{background:#FFF6E0}
 :is([data-theme="sakura"],[data-theme="sky"],[data-theme="green"],[data-theme="lavender"]){--top-pad:calc(var(--art-top-h) + 4px)}
 
 /* 各主題的頁首／頁尾圖（霧藍的頂部沒有插圖，只有頁尾） */
-[data-theme="sakura"] .art-top{display:block;background-image:url("../assets/themes/sakura-top.webp")}
-[data-theme="sakura"] .art-bot{display:block;background-image:url("../assets/themes/sakura-bot.webp")}
-[data-theme="sky"] .art-top{display:block;background-image:url("../assets/themes/sky-top.webp")}
-[data-theme="sky"] .art-bot{display:block;background-image:url("../assets/themes/sky-bot.webp")}
-[data-theme="green"] .art-top{display:block;background-image:url("../assets/themes/green-top.webp")}
-[data-theme="green"] .art-bot{display:block;background-image:url("../assets/themes/green-bot.webp")}
-[data-theme="lavender"] .art-top{display:block;background-image:url("../assets/themes/lavender-top.webp")}
-[data-theme="lavender"] .art-bot{display:block;background-image:url("../assets/themes/lavender-bot.webp")}
-[data-theme="mist"] .art-bot{display:block;background-image:url("../assets/themes/mist-bot.webp")}
+[data-theme="sakura"] .art-top{display:block;background-image:url("../assets/themes/sakura-top-v2.webp")}
+[data-theme="sakura"] .art-bot{display:block;background-image:url("../assets/themes/sakura-bot-v2.webp")}
+[data-theme="sky"] .art-top{display:block;background-image:url("../assets/themes/sky-top-v2.webp")}
+[data-theme="sky"] .art-bot{display:block;background-image:url("../assets/themes/sky-bot-v2.webp")}
+[data-theme="green"] .art-top{display:block;background-image:url("../assets/themes/green-top-v2.webp")}
+[data-theme="green"] .art-bot{display:block;background-image:url("../assets/themes/green-bot-v2.webp")}
+[data-theme="lavender"] .art-top{display:block;background-image:url("../assets/themes/lavender-top-v2.webp")}
+[data-theme="lavender"] .art-bot{display:block;background-image:url("../assets/themes/lavender-bot-v2.webp")}
+[data-theme="mist"] .art-bot{display:block;background-image:url("../assets/themes/mist-bot-v2.webp")}
 :is([data-theme="sakura"],[data-theme="sky"],[data-theme="green"],[data-theme="lavender"],[data-theme="mist"]) .page{padding-bottom:calc(var(--art-bot-h) + var(--art-lift) + 12px)}
 
-/* 頂部插圖（1.12.1）：高度縮小約 20%，圖片不裁切、不變形。
- * 同一張圖左右各貼一份，中間用遮罩淡出（插圖主體都在左右兩側，中間只是漸層底色）。
- * 各主題的淡出位置用變數控制：--l1/--l2＝左圖不透明到透明的區間，--r1/--r2＝右圖透明到不透明的區間。 */
-:is([data-theme="sakura"],[data-theme="sky"],[data-theme="green"],[data-theme="lavender"]) .art-top{background-image:none}
-.art-top::before,.art-top::after{content:"";position:absolute;inset:0;background-repeat:no-repeat;background-size:auto 100%;background-image:var(--art-img,none)}
-.art-top::before{background-position:left top;-webkit-mask-image:linear-gradient(90deg,#000 var(--l1,18%),transparent var(--l2,33%));mask-image:linear-gradient(90deg,#000 var(--l1,18%),transparent var(--l2,33%))}
-.art-top::after{background-position:right top;-webkit-mask-image:linear-gradient(90deg,transparent var(--r1,57%),#000 var(--r2,72%));mask-image:linear-gradient(90deg,transparent var(--r1,57%),#000 var(--r2,72%))}
-[data-theme="lavender"] .art-top{--art-img:url("../assets/themes/lavender-top.webp");--l1:18%;--l2:33%;--r1:57%;--r2:72%}
-[data-theme="sakura"] .art-top{--art-img:url("../assets/themes/sakura-top.webp");--l1:10%;--l2:30%;--r1:50%;--r2:66%}
-[data-theme="green"] .art-top{--art-img:url("../assets/themes/green-top.webp");--l1:10%;--l2:30%;--r1:55%;--r2:70%}
-[data-theme="sky"] .art-top{--art-img:url("../assets/themes/sky-top.webp");--l1:30%;--l2:46%;--r1:62%;--r2:76%}
+/* 上下插圖（1.12.2）：每個主題各有一組已縮小的上／下插圖（-v2），高度＝圖片本身比例，不裁切、不變形。
+ * 內側邊緣用 12px 遮罩淡出，和主題底色自然銜接。各主題的比例變數寫在下面（--art-top-h／--art-bot-h）。 */
+.art-top{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 12px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 12px),transparent)}
+.art-bot{-webkit-mask-image:linear-gradient(0deg,#000 calc(100% - 12px),transparent);mask-image:linear-gradient(0deg,#000 calc(100% - 12px),transparent)}
+[data-theme="sakura"]{--art-top-h:calc(var(--art-w) * 0.1761);--art-bot-h:calc(var(--art-w) * 0.2183)}
+[data-theme="sky"]{--art-top-h:calc(var(--art-w) * 0.2347);--art-bot-h:calc(var(--art-w) * 0.2594)}
+[data-theme="green"]{--art-top-h:calc(var(--art-w) * 0.223);--art-bot-h:calc(var(--art-w) * 0.2535)}
+[data-theme="lavender"]{--art-top-h:calc(var(--art-w) * 0.2054);--art-bot-h:calc(var(--art-w) * 0.277)}
+[data-theme="mist"]{--art-bot-h:calc(var(--art-w) * 0.3005)}
 
 /* 首頁緊湊化（1.12.1）：只動首頁，卡片與月曆高度隨螢幕高度（svh，固定不跳動）在範圍內調整 */
 #page-home main{gap:8px}
