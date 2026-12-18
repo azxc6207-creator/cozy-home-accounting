@@ -128,10 +128,10 @@
 
 /* 背景圖：上下插圖做成固定的「頁首／頁尾」，內容只在中間捲動，不會從插圖底下滑過。
  * 頁首貼齊畫面頂端；頁尾抬高到導覽列上方。內容上下各預留對應高度。 */
-:root{--art-w:min(100vw,480px);--art-top-h:calc(var(--art-w) * .2716);--art-bot-h:calc(var(--art-w) * .3694);--art-lift:calc(var(--nav-h) + 12px + var(--safe-b))}
+:root{--art-w:min(100vw,480px);--art-top-h:calc(var(--art-w) * .2173);--art-bot-h:calc(var(--art-w) * .32);--art-lift:calc(var(--nav-h) + 12px + var(--safe-b))}
 .art{display:none;position:fixed;left:0;right:0;z-index:20;pointer-events:none;background-repeat:no-repeat;background-size:100% auto}
 .art-top{top:0;height:var(--art-top-h);background-position:center top}
-.art-bot{bottom:var(--art-lift);height:var(--art-bot-h);background-position:center bottom}
+.art-bot{bottom:var(--art-lift);height:var(--art-bot-h);background-position:center bottom} /* 高度小於原圖比例（.3694）：只裁掉圖片上方的空白漸層 */
 @media (min-width:481px){.bg-anim,.art{left:50%;right:auto;width:480px;transform:translateX(-50%)}}
 /* 下拉／上拉到邊緣時露出的底色：與背景圖同色，不會閃白 */
 html{overscroll-behavior:none}
@@ -143,8 +143,8 @@ html[data-theme="mist"]{background:#EEF3FD}
 html[data-theme="classic"]{background:#FFF6E0}
 @media (prefers-reduced-motion:reduce){.bg-anim .fl,.bg-anim .cl{display:none}}
 
-/* 背景圖主題：頁面上方預留頂部插圖的空間（約為畫面寬度的 27%），不被第一張卡片蓋住 */
-:is([data-theme="sakura"],[data-theme="sky"],[data-theme="green"],[data-theme="lavender"]){--top-pad:calc(var(--art-top-h) + 8px)}
+/* 背景圖主題：頁面上方預留頂部插圖的空間（約為畫面寬度的 22%），不被第一張卡片蓋住 */
+:is([data-theme="sakura"],[data-theme="sky"],[data-theme="green"],[data-theme="lavender"]){--top-pad:calc(var(--art-top-h) + 4px)}
 
 /* 各主題的頁首／頁尾圖（霧藍的頂部沒有插圖，只有頁尾） */
 [data-theme="sakura"] .art-top{display:block;background-image:url("../assets/themes/sakura-top.webp")}
@@ -157,3 +157,27 @@ html[data-theme="classic"]{background:#FFF6E0}
 [data-theme="lavender"] .art-bot{display:block;background-image:url("../assets/themes/lavender-bot.webp")}
 [data-theme="mist"] .art-bot{display:block;background-image:url("../assets/themes/mist-bot.webp")}
 :is([data-theme="sakura"],[data-theme="sky"],[data-theme="green"],[data-theme="lavender"],[data-theme="mist"]) .page{padding-bottom:calc(var(--art-bot-h) + var(--art-lift) + 12px)}
+
+/* 頂部插圖（1.12.1）：高度縮小約 20%，圖片不裁切、不變形。
+ * 同一張圖左右各貼一份，中間用遮罩淡出（插圖主體都在左右兩側，中間只是漸層底色）。
+ * 各主題的淡出位置用變數控制：--l1/--l2＝左圖不透明到透明的區間，--r1/--r2＝右圖透明到不透明的區間。 */
+:is([data-theme="sakura"],[data-theme="sky"],[data-theme="green"],[data-theme="lavender"]) .art-top{background-image:none}
+.art-top::before,.art-top::after{content:"";position:absolute;inset:0;background-repeat:no-repeat;background-size:auto 100%;background-image:var(--art-img,none)}
+.art-top::before{background-position:left top;-webkit-mask-image:linear-gradient(90deg,#000 var(--l1,18%),transparent var(--l2,33%));mask-image:linear-gradient(90deg,#000 var(--l1,18%),transparent var(--l2,33%))}
+.art-top::after{background-position:right top;-webkit-mask-image:linear-gradient(90deg,transparent var(--r1,57%),#000 var(--r2,72%));mask-image:linear-gradient(90deg,transparent var(--r1,57%),#000 var(--r2,72%))}
+[data-theme="lavender"] .art-top{--art-img:url("../assets/themes/lavender-top.webp");--l1:18%;--l2:33%;--r1:57%;--r2:72%}
+[data-theme="sakura"] .art-top{--art-img:url("../assets/themes/sakura-top.webp");--l1:10%;--l2:30%;--r1:50%;--r2:66%}
+[data-theme="green"] .art-top{--art-img:url("../assets/themes/green-top.webp");--l1:10%;--l2:30%;--r1:55%;--r2:70%}
+[data-theme="sky"] .art-top{--art-img:url("../assets/themes/sky-top.webp");--l1:30%;--l2:46%;--r1:62%;--r2:76%}
+
+/* 首頁緊湊化（1.12.1）：只動首頁，卡片與月曆高度隨螢幕高度（svh，固定不跳動）在範圍內調整 */
+#page-home main{gap:8px}
+#page-home .calendar{padding:6px 10px 8px}
+#page-home .cal-head{grid-template-columns:40px minmax(0,1fr) 40px;margin-bottom:2px}
+#page-home .cal-nav,#page-home .cal-title{min-height:40px;height:40px}
+#page-home .cal-week{padding:5px 0}
+#page-home .cal-grid{margin-top:4px;row-gap:0}
+#page-home .cal-day{height:38px;height:clamp(34px,5svh,40px);font-size:18px}
+#page-home .cal-day .n{width:34px;height:34px;width:clamp(30px,4.4svh,36px);height:clamp(30px,4.4svh,36px)}
+#page-home .summary .card{padding:8px 8px}
+#page-home .fold-panel summary{min-height:40px}
