@@ -55,7 +55,7 @@ const SERVER_ERRORS = {
 
 /** 所有請求都用 POST + text/plain：這樣瀏覽器不會送出 CORS 預檢（Apps Script 不支援預檢請求） */
 export async function callApi(cfg, action, payload = {}) {
-  if (!cfg || !cfg.url || !(cfg.key || cfg.idToken)) throw new ApiError("尚未設定連線", { fatal: true, kind: "url" });
+  if (!cfg || !cfg.url || !(cfg.key || cfg.idToken || cfg.session)) throw new ApiError("尚未設定連線", { fatal: true, kind: "url" });
   const v = validateUrl(cfg.url);
   if (!v.ok) { diag(action, "url"); throw new ApiError(v.message, { kind: "url" }); }
   const host = new URL(cfg.url).hostname;

@@ -48,13 +48,43 @@ function verifyIdToken_(tok) {
   return { ok: true, email: email };
 }
 
+// 24 小時登入工作階段：Google 的 ID Token 固定只有 1 小時，所以用 Token 登入成功後，由這裡再發一張自己簽章的「工作階段憑證」（24 小時）。
+// 簽章密鑰 SESSION_SECRET 會自動產生並存在指令碼屬性（不會出現在網頁或 GitHub）；把這個屬性刪掉，所有裝置的工作階段就會立刻失效。
+var SESSION_HOURS = 24;
+function sessionSecret_() {
+  var props = PropertiesService.getScriptProperties();
+  var s = props.getProperty("SESSION_SECRET");
+  if (!s) { s = Utilities.getUuid() + Utilities.getUuid() + Utilities.getUuid(); props.setProperty("SESSION_SECRET", s); }
+  return s;
+}
+function sign_(payload) { return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(payload, sessionSecret_())); }
+function makeSession_(email) {
+  var exp = Math.floor(Date.now() / 1000) + SESSION_HOURS * 3600;
+  var payload = Utilities.base64EncodeWebSafe(JSON.stringify({ e: email, x: exp }));
+  return { ok: true, session: payload + "." + sign_(payload), exp: exp };
+}
+function verifySession_(tok) {
+  tok = String(tok || "");
+  var parts = tok.split(".");
+  if (tok.length > 1000 || parts.length !== 2 || !safeEq_(sign_(parts[0]), parts[1])) return { ok: false, error: "token_invalid" };
+  var d; try { d = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(parts[0])).getDataAsString()); } catch (err) { return { ok: false, error: "token_invalid" }; }
+  if (!d || !d.x || d.x * 1000 <= Date.now()) return { ok: false, error: "token_invalid" };
+  var allow = String(PropertiesService.getScriptProperties().getProperty("ALLOWED_EMAILS") || "").toLowerCase().split(/[\s,;]+/).filter(String);
+  if (allow.indexOf(String(d.e || "").toLowerCase()) < 0) return { ok: false, error: "email_not_allowed" };
+  return { ok: true, email: d.e };
+}
+
 function doPost(e) {
   var p;
   try { p = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: "bad_request" }); }
   var props = PropertiesService.getScriptProperties();
-  if (p && p.idToken) {
+  if (p && p.session) {
+    var vs = verifySession_(p.session);
+    if (!vs.ok) return out_({ ok: false, error: vs.error });
+  } else if (p && p.idToken) {
     var v = verifyIdToken_(p.idToken);
     if (!v.ok) return out_({ ok: false, error: v.error });
+    if (p.action === "session") return out_(makeSession_(v.email));
   } else {
     // 密碼登入（過渡用）。在指令碼屬性加上 DISABLE_KEY = 1 即可完全關閉這條路
     if (props.getProperty("DISABLE_KEY") === "1") return out_({ ok: false, error: "key_disabled" });

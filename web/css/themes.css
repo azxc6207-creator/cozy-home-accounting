@@ -182,3 +182,10 @@ html[data-theme="classic"]{--bar:#FFF6E0;background:var(--bar)}
 #page-home .fold-panel summary{min-height:44px}
 
 #barFill{position:fixed;top:0;left:0;right:0;height:max(var(--safe-t),4px);background:var(--bar,var(--bg));z-index:21;pointer-events:none}
+
+/* 切換主題的淡出／淡入：用目前主題底色蓋住整個畫面，重新載入後再淡出 */
+html::after{content:"";position:fixed;inset:0;background:var(--bar,var(--bg));z-index:9999;opacity:0;pointer-events:none;transition:opacity .25s ease}
+html.cover::after{opacity:1}
+html.nofade::after{transition:none}
+@media (prefers-reduced-motion:reduce){html::after{transition:none}}
+.fold-panel .hint{margin-top:2px}

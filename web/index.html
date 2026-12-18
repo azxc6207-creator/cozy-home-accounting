@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="css/components.css">
 <link rel="stylesheet" href="css/mobile.css">
 <link rel="stylesheet" href="css/themes.css">
-<script>(function(){var C={sakura:"#FDE9E1",sky:"#E3EEFD",green:"#F3EECC",lavender:"#F8E5F0",mist:"#EEF3FD",classic:"#FFF6E0"},t="sakura";try{t=localStorage.getItem("cozy-theme")||"sakura"}catch(e){}if(!C[t])t="sakura";document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",C[t])})()</script>
+<script>(function(){var C={sakura:"#FDE9E1",sky:"#E3EEFD",green:"#F3EECC",lavender:"#F8E5F0",mist:"#EEF3FD",classic:"#FFF6E0"},t="sakura";try{t=localStorage.getItem("cozy-theme")||"sakura"}catch(e){}if(!C[t])t="sakura";document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",C[t]);if(sessionStorage.getItem("cozy-reopen")){var h=document.documentElement;h.classList.add("cover","nofade");setTimeout(function(){h.classList.remove("cover","nofade")},4000)}})()</script>
 </head>
 <body>
 <!-- 畫面最上緣的主題色細條：讓 Safari 判斷上方狀態列顏色時抓得到（隨主題變色） -->
@@ -142,11 +142,11 @@
 
 <div id="page-settings" class="page" hidden>
   <main>
-    <section class="panel">
-      <h2>介面主題</h2>
-      <p class="hint">點一下立即套用，只換外觀，不會重新載入或動到資料。選擇只記在這支裝置（Safari 與主畫面 App 各自設定）。</p>
+    <details class="panel fold-panel" id="themeFold">
+      <summary>🎨 介面主題</summary>
+      <p class="hint">點一下就會套用並記住（畫面會淡出再回來一次，只換外觀、不動資料）。選擇只記在這支裝置（Safari 與主畫面 App 各自設定）。</p>
       <div class="theme-grid" id="themeGrid" role="radiogroup" aria-label="介面主題"></div>
-    </section>
+    </details>
 
     <section class="panel">
       <h2>雲端連線</h2>

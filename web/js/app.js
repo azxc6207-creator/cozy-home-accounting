@@ -119,6 +119,7 @@ async function init() {
     const r = JSON.parse(sessionStorage.getItem("cozy-reopen") || "null"); sessionStorage.removeItem("cozy-reopen");
     if (r && ORDER.includes(r.page) && connected()) { shown = false; showPage(r.page); requestAnimationFrame(() => window.scrollTo(0, r.y || 0)); }
   } catch { /* 沒有就維持預設頁 */ }
+  { const h = document.documentElement; if (h.classList.contains("cover")) requestAnimationFrame(() => requestAnimationFrame(() => { h.classList.remove("nofade"); h.classList.remove("cover"); })); }
   $("voiceForm").onsubmit = (e) => { e.preventDefault(); const v = $("voiceIn").value; $("voiceIn").value = ""; startVoice(v); };
   // Siri 捷徑：開啟「…/web/?voice=今天鼠寶午餐100元」會直接解析並開啟確認表單
   const vq = new URLSearchParams(location.search).get("voice");

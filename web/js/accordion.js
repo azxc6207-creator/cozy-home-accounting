@@ -1,6 +1,6 @@
-// 摺疊框（<details>）開合動畫：點一下展開、再點一下收起，約 0.5 秒。
+// 摺疊框（<details>）開合動畫：點一下展開、再點一下收起，約 0.3 秒。
 // 連點時從目前高度反向，不會跳動；系統設為「減少動態效果」時維持瞬間開合。
-const DUR = 500;
+const DUR = 300;
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function toggle(d) {

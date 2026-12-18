@@ -19,7 +19,8 @@ function renderGoogle() {
   const c = S.cfg, st = $("gStatus");
   if (c.idToken) {
     const mins = Math.round(((c.exp || 0) - Date.now()) / 60000);
-    st.textContent = `✅ 已用 Google 登入：${c.email || "（未知帳號）"}\n${tokenValid(c, 0) ? `登入憑證約 ${mins} 分鐘後更新` : "登入憑證已過期，下次同步時會嘗試自動更新，失敗請重新按登入"}`;
+    const hrs = Math.round(((c.sessExp || 0) - Date.now()) / 360000) / 10;
+    st.textContent = `✅ 已用 Google 登入：${c.email || "（未知帳號）"}\n${c.sessExp && c.sessExp > Date.now() ? `登入有效約 ${hrs} 小時` : tokenValid(c, 0) ? `登入憑證約 ${mins} 分鐘後更新` : "登入憑證已過期，下次同步時會嘗試自動更新，失敗請重新按登入"}`;
   } else st.textContent = c.clientId ? "尚未登入。按下面的按鈕用 Google 登入。" : "填入用戶端 ID 後會出現登入按鈕。";
   $("gOut").hidden = !c.idToken;
   if (c.clientId && gBtnFor !== c.clientId) {
@@ -62,7 +63,7 @@ async function resetLocalData(rows) {
   await DB.replaceRows(rows); await DB.clearQueue();
 }
 
-// 主題選擇卡：點一下立即套用並記住（localStorage），不重新載入、不送 API
+// 主題選擇卡：點一下套用並記住（localStorage），淡出後重新載入一次，不送 API
 function initThemes() {
   const grid = $("themeGrid");
   THEMES.forEach((t) => {
@@ -76,7 +77,8 @@ function initThemes() {
       if (same) return;                       // 點目前的主題：只記住，不重新載入
       // iOS（Safari 與主畫面）不會在頁面執行中重新判斷上方狀態列顏色，所以重新載入一次；回來後仍停在設定頁同一位置
       try { sessionStorage.setItem("cozy-reopen", JSON.stringify({ page: "settings", y: window.scrollY })); } catch { /* 無法記住位置就回到預設頁 */ }
-      setTimeout(() => location.reload(), 220);
+      document.documentElement.classList.add("cover");   // 淡出（.25s）後重新載入，回來時再淡入
+      setTimeout(() => location.reload(), 280);
     };
     grid.append(b);
   });
