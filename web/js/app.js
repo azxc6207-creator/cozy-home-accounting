@@ -103,7 +103,7 @@ async function init() {
   applyTheme(getTheme());
   document.addEventListener("cozy-theme", () => rerender());
   initHome({ openEntry, rerender });
-  initFilters();
+  initFilters({ openEntry });
   initEntrySheet({ saved: () => {}, settingsPage: () => showPage("settings") });
   initStats(); initSettle(); initMemo();
   document.addEventListener("cozy-auth", () => { toast("已登入 Google"); syncAll(); });

@@ -4,7 +4,7 @@ import { toast } from "./toast.js";
 import { $, el, fmt, pad } from "../utils.js";
 import { renderBudgets } from "./budgets.js";
 import { renderCalendar, shiftMonth } from "./calendar.js";
-import { filterCount } from "./filters.js";
+import { filterCount, renderQuery } from "./filters.js";
 
 export function visibleRows() {
   const { member, cat, kw } = S.filter;
@@ -46,6 +46,7 @@ export function renderHome() {
   renderCalendar(rows, () => renderHome());
   renderDay(rows, pending);
   renderBudgets();
+  renderQuery();
   const nf = filterCount();
   $("filterBadge").textContent = nf ? `（${nf}）` : "";
   renderStatus();

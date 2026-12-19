@@ -3,7 +3,7 @@ import { S } from "../state.js";
 import { $, el, fmt, chipGroup, pad, todayStr } from "../utils.js";
 import { PALETTE, barChart, donut, hbars, cv } from "./charts.js";
 
-const st = { kind: "支出", member: "", unit: "月", cat: "", from: "", to: "", sel: -1 };
+const st = { kind: "支出", member: "", unit: "月", cat: "", from: "", to: "", sel: -1, dCat: "" };
 
 function memberList() { return S.settings.members || []; }
 function allCats() {
@@ -85,7 +85,19 @@ function renderBreakdown() {
   else {
     items.forEach((it, i) => (it.color = PALETTE[i % PALETTE.length]));
     box.append(donut(items));
-    box.append(el("div", { class: "lbl", text: "分類金額排行" }), hbars(items));
+    if (st.dCat && !items.some((i) => i.label === st.dCat)) st.dCat = "";
+    box.append(el("div", { class: "lbl", text: "分類金額排行（點一個類別看明細）" }),
+      hbars(items, { selected: st.dCat, onSelect: (it) => { st.dCat = st.dCat === it.label ? "" : it.label; renderBreakdown(); if (st.dCat) requestAnimationFrame(() => { const d = $("stCatDetail"); if (d) d.scrollIntoView({ behavior: "smooth", block: "nearest" }); }); } }));
+    if (st.dCat) {
+      const list = sel.filter((r) => (r["類別"] || "未分類") === st.dCat).sort((a, b) => b["日期"].localeCompare(a["日期"]) || String(b.ID).localeCompare(String(a.ID)));
+      const d = el("div", { class: "cat-detail", id: "stCatDetail" },
+        el("div", { class: "day-head" }, el("span", { text: `${st.dCat} 明細　${list.length} 筆` }), el("span", { text: `合計 ${fmt(sum(list))}` })));
+      list.forEach((r) => d.append(el("div", { class: "row ro" },
+        el("div", {}, el("div", { class: "item", text: r["項目"] || "（未填寫）" }), el("div", { class: "meta", text: [r["日期"], r["記帳人"], r["備註"]].filter(Boolean).join(" · ") })),
+        el("div", { class: `amt ${kind === "收入" ? "inc" : "exp"}`, text: (kind === "收入" ? "+" : "") + fmt(r["金額"]) }))));
+      d.append(el("button", { class: "btn ghost", type: "button", text: "收起明細", onclick: () => { st.dCat = ""; renderBreakdown(); } }));
+      box.append(d);
+    }
   }
   const pj = new Map();
   sel.forEach((r) => { const p = r["專案"]; if (p && p !== "無") pj.set(p, (pj.get(p) || 0) + r["金額"]); });

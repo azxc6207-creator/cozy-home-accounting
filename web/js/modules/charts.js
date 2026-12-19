@@ -79,10 +79,10 @@ export function donut(slices, { size = 190 } = {}) {
 }
 
 /** 橫向比例條（分類累積、專案統計用） */
-export function hbars(items, { color } = {}) {
+export function hbars(items, { color, onSelect, selected } = {}) {
   const max = Math.max(1, ...items.map((i) => i.value));
   const box = el("div", { class: "hbars" });
-  items.forEach((it) => box.append(el("div", { class: "hbar" },
+  items.forEach((it) => box.append(el(onSelect ? "button" : "div", { class: "hbar" + (onSelect ? " tap" : "") + (selected === it.label ? " on" : ""), ...(onSelect ? { type: "button", "aria-pressed": String(selected === it.label), onclick: () => onSelect(it) } : {}) },
     el("div", { class: "hbar-top" }, el("span", { text: it.label }), el("span", { text: fmt(it.value) })),
     el("div", { class: "track" }, el("div", { class: "fill", style: `width:${(it.value / max) * 100}%;background:${it.color || color || cv("--orange")}` })))));
   return box;

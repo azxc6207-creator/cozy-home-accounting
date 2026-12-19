@@ -57,9 +57,24 @@
         <div class="chips" id="fCat"></div>
         <label class="lbl" for="fKw">關鍵字（項目／備註）</label>
         <input id="fKw" type="search" enterkeyhint="search" placeholder="輸入關鍵字" autocomplete="off">
-        <button class="btn ghost" id="fReset" type="button">↺ 重置全部</button>
+        <div class="lbl">查詢區間（上面的成員、類別、關鍵字也會一起套用）</div>
+        <div class="date-range">
+          <label>開始<input type="date" id="fFrom"></label>
+          <label>結束<input type="date" id="fTo"></label>
+        </div>
+        <div class="row-actions">
+          <button class="btn primary" id="fQuery" type="button">🔍 查詢</button>
+          <button class="btn ghost" id="fReset" type="button">↺ 重置全部</button>
+        </div>
       </div>
     </details>
+
+    <section class="panel" id="queryPanel" aria-label="查詢結果" hidden>
+      <div class="day-head"><span id="qTitle"></span><span id="qSum"></span></div>
+      <div id="qList"></div>
+      <div class="empty" id="qEmpty" hidden>這個區間沒有符合的紀錄</div>
+      <button class="btn ghost" id="qClose" type="button">收起查詢結果</button>
+    </section>
 
     <section class="panel" id="dayPanel" aria-label="當天明細">
       <div class="day-head" id="dayHead"></div>
