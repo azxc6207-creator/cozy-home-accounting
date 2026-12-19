@@ -105,7 +105,7 @@ async function init() {
   initHome({ openEntry, rerender });
   initFilters({ openEntry });
   initEntrySheet({ saved: () => {}, settingsPage: () => showPage("settings") });
-  initStats(); initSettle(); initMemo();
+  initStats({ openEntry }); initSettle(); initMemo();
   document.addEventListener("cozy-auth", () => { toast("已登入 Google"); syncAll(); });
   initSettings();
   onChange(rerender);

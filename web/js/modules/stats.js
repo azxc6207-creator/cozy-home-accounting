@@ -86,13 +86,13 @@ function renderBreakdown() {
     items.forEach((it, i) => (it.color = PALETTE[i % PALETTE.length]));
     box.append(donut(items));
     if (st.dCat && !items.some((i) => i.label === st.dCat)) st.dCat = "";
-    box.append(el("div", { class: "lbl", text: "分類金額排行（點一個類別看明細）" }),
+    box.append(el("div", { class: "lbl", text: "分類金額排行（點類別看明細，再點明細可編輯）" }),
       hbars(items, { selected: st.dCat, onSelect: (it) => { st.dCat = st.dCat === it.label ? "" : it.label; renderBreakdown(); if (st.dCat) requestAnimationFrame(() => { const d = $("stCatDetail"); if (d) d.scrollIntoView({ behavior: "smooth", block: "nearest" }); }); } }));
     if (st.dCat) {
       const list = sel.filter((r) => (r["類別"] || "未分類") === st.dCat).sort((a, b) => b["日期"].localeCompare(a["日期"]) || String(b.ID).localeCompare(String(a.ID)));
       const d = el("div", { class: "cat-detail", id: "stCatDetail" },
         el("div", { class: "day-head" }, el("span", { text: `${st.dCat} 明細　${list.length} 筆` }), el("span", { text: `合計 ${fmt(sum(list))}` })));
-      list.forEach((r) => d.append(el("div", { class: "row ro" },
+      list.forEach((r) => d.append(el("button", { class: "row", type: "button", "data-id": r.ID },
         el("div", {}, el("div", { class: "item", text: r["項目"] || "（未填寫）" }), el("div", { class: "meta", text: [r["日期"], r["記帳人"], r["備註"]].filter(Boolean).join(" · ") })),
         el("div", { class: `amt ${kind === "收入" ? "inc" : "exp"}`, text: (kind === "收入" ? "+" : "") + fmt(r["金額"]) }))));
       d.append(el("button", { class: "btn ghost", type: "button", text: "收起明細", onclick: () => { st.dCat = ""; renderBreakdown(); } }));
@@ -111,7 +111,12 @@ export function renderStats() {
   renderBreakdown();
 }
 
-export function initStats() {
+export function initStats({ openEntry } = {}) {
+  // 點明細裡的一筆 → 開啟編輯（存檔或刪除後統計會自動更新）
+  $("stBreak").addEventListener("click", (e) => {
+    const btn = e.target.closest("#stCatDetail .row"); if (!btn || !openEntry) return;
+    const row = S.rows.find((r) => r.ID === btn.dataset.id); if (row) openEntry(row);
+  });
   const set = () => { const f = $("stFrom").value, t = $("stTo").value; if (f && t && f <= t) { st.from = f; st.to = t; renderBreakdown(); } };
   $("stFrom").onchange = set; $("stTo").onchange = set;
   $("stThisMonth").onclick = () => { st.from = `${S.month}-01`; st.to = `${S.month}-31`; renderStats(); };

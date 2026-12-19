@@ -201,6 +201,5 @@ button.hbar.tap{display:block;width:100%;text-align:left;background:none;border:
 button.hbar.tap:active{transform:scale(.985)}
 .hbar.on{background:var(--soft)}
 .cat-detail{margin-top:10px;display:grid;gap:8px}
-.row.ro{cursor:default}.row.ro:active{transform:none}
 #queryPanel{display:grid;gap:8px}
 #queryPanel .day-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
