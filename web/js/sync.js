@@ -39,9 +39,16 @@ export async function flush() {
       const op = S.queue[0];
       const wait = (op.notBefore || 0) - Date.now(); // 刪除要等「復原時間」過後才真的送出
       if (wait > 0) { clearTimeout(delayTimer); delayTimer = setTimeout(flush, wait + 50); break; }
-      if (!S.cfg.demo) await callApi(S.cfg, op.op, op.op === "delete" ? { id: op.id } : op.op === "saveSettings" ? { settings: op.settings } : op.op === "notify" ? { message: op.message } : { row: op.row });
+      const seq0 = S.seq;
+      let resp = null;
+      if (!S.cfg.demo) resp = await callApi(S.cfg, op.op, op.op === "delete" ? { id: op.id } : op.op === "saveSettings" ? { settings: op.settings, patch: op.patch, base: op.base } : op.op === "notify" ? { message: op.message } : { row: op.row });
       S.queue.shift();
       await DB.removeQueue(op.qid);
+      // 雲端合併了另一個人同時改的設定：沒有更新的待送修改時，直接採用合併後的結果
+      if (op.op === "saveSettings" && resp && resp.settings && !S.queue.length && S.seq === seq0) {
+        S.rawSettings = resp.settings; S.settings = { ...DEFAULT_SETTINGS, ...resp.settings };
+        await DB.setMeta("settings", S.rawSettings);
+      }
       emit();
     }
     S.error = "";

@@ -7,9 +7,10 @@ import { DEFAULT_SETTINGS } from "./config.js";
 
 export async function saveSettings(patch) {
   S.seq++;
+  const base = {}; for (const k of Object.keys(patch)) base[k] = S.rawSettings[k];   // 修改前我看到的值（雲端用來和別人的修改三方合併）
   S.rawSettings = { ...S.rawSettings, ...patch };
   S.settings = { ...DEFAULT_SETTINGS, ...S.rawSettings };
   emit();
   await DB.setMeta("settings", S.rawSettings);
-  await enqueue({ op: "saveSettings", settings: S.rawSettings });
+  await enqueue({ op: "saveSettings", settings: S.rawSettings, patch, base: JSON.parse(JSON.stringify(base, (k, v) => (v === undefined ? null : v))) });
 }

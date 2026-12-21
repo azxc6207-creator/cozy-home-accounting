@@ -109,7 +109,7 @@ function doPost(e) {
           if (p.action === "add") return out_(add_(sh, p.row));
           if (p.action === "update") return out_(update_(sh, p.row));
           if (p.action === "delete") return out_(delete_(sh, p.id));
-          return out_(saveSettings_(sh, p.settings));
+          return out_(saveSettings_(sh, p.settings, p.patch, p.base));
         } catch (err) { console.error(p.action + ": " + err); return out_({ ok: false, error: "sheet_write_failed" }); }
       default: return out_({ ok: false, error: "unknown_action" });
     }
@@ -205,11 +205,67 @@ function delete_(sh, id) {
   return { ok: true };
 }
 
-function saveSettings_(sh, settings) {
+// ---- 設定的三方合併：兩個人（或兩支手機）幾乎同時改設定時，不會互相蓋掉 ----
+// base = 這次修改前我看到的值、mine = 我改完的值、theirs = 試算表現在的值（可能已被另一個人改過）。
+function js_(v) { return JSON.stringify(v === undefined ? null : v); }
+function itemKey_(x) {
+  if (x !== null && typeof x === "object") return String(x.id !== undefined ? "id:" + x.id : x.settle_no !== undefined ? "no:" + x.settle_no : x.name !== undefined ? "n:" + x.name : js_(x));
+  return "v:" + String(x);
+}
+function merge3_(base, mine, theirs) {
+  if (js_(mine) === js_(theirs)) return mine;
+  if (js_(base) === js_(theirs)) return mine;   // 這段期間沒有別人改過
+  if (js_(base) === js_(mine)) return theirs;   // 我沒改這項
+  var isArr = function (v) { return Object.prototype.toString.call(v) === "[object Array]"; };
+  var isObj = function (v) { return v !== null && typeof v === "object" && !isArr(v); };
+  if (isArr(mine) && isArr(theirs)) {
+    var b = isArr(base) ? base : [], bm = {}, mm = {}, i;
+    b.forEach(function (x) { bm[itemKey_(x)] = x; });
+    mine.forEach(function (x) { mm[itemKey_(x)] = x; });
+    var out = [], seen = {};
+    theirs.forEach(function (x) {
+      var k = itemKey_(x);
+      if (bm.hasOwnProperty(k) && !mm.hasOwnProperty(k)) return;                  // 我刪掉的
+      seen[k] = true;
+      out.push(mm.hasOwnProperty(k) && js_(mm[k]) !== js_(bm[k]) ? mm[k] : x);   // 我改過的以我為準
+    });
+    mine.forEach(function (x) { var k = itemKey_(x); if (!seen[k] && !bm.hasOwnProperty(k)) { seen[k] = true; out.push(x); } }); // 我新增的
+    return out;
+  }
+  if (isObj(mine) && isObj(theirs)) {
+    var bo = isObj(base) ? base : {}, res = {}, keys = {}, k2;
+    for (k2 in theirs) keys[k2] = 1; for (k2 in mine) keys[k2] = 1; for (k2 in bo) keys[k2] = 1;
+    for (k2 in keys) {
+      var chosen = js_(mine[k2]) === js_(bo[k2]) ? theirs[k2] : mine[k2];
+      if (chosen !== undefined) res[k2] = chosen;
+    }
+    return res;
+  }
+  return mine;
+}
+
+function saveSettings_(sh, settings, patch, base) {
+  var rr = findRow_(sh, "SYS_SETTINGS");
+  if (patch && typeof patch === "object") {   // 新版前端：只合併「這次改的欄位」，其餘欄位保留試算表上最新的
+    var cur = {};
+    if (rr > 0) { try { cur = JSON.parse(sh.getRange(rr, 8).getValue()) || {}; } catch (e) { cur = {}; } }
+    base = base || {};
+    var merged = {};
+    for (var k0 in cur) merged[k0] = cur[k0];
+    for (var k in patch) {
+      var m = merge3_(base[k], patch[k], cur[k]);
+      if (m === undefined) delete merged[k]; else merged[k] = m;
+    }
+    settings = merged;
+  }
+  return saveSettingsRaw_(sh, settings);
+}
+
+function saveSettingsRaw_(sh, settings) {
   var r = findRow_(sh, "SYS_SETTINGS");
   var row = { "ID": "SYS_SETTINGS", "日期": "2099-12-31", "類型": "系統", "類別": "系統", "項目": "設定檔", "金額": 0, "記帳人": "系統", "備註": JSON.stringify(settings) };
   if (r < 0) r = sh.getLastRow() + 1;
   sh.getRange(r, 2).setNumberFormat("@");
   sh.getRange(r, 1, 1, COLS.length).setValues([toValues_(row)]);
-  return { ok: true };
+  return { ok: true, settings: settings };
 }
