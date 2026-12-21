@@ -4,6 +4,7 @@ import { S, connected, emit } from "./state.js";
 import { DB } from "./database.js";
 import { callApi } from "./google-sheets.js";
 import { COLS, DEFAULT_SETTINGS, RETRY_MS } from "./config.js";
+import { describeRemoteChange } from "./modules/syncwatch.js";
 
 let retryTimer = null;
 let delayTimer = null;
@@ -51,7 +52,7 @@ export async function flush() {
       }
       emit();
     }
-    S.error = "";
+    S.error = ""; S.lastOk = Date.now();
   } catch (e) {
     S.error = e.fatal ? e.message : (e.message || "同步失敗");
     if (!e.fatal) { clearTimeout(retryTimer); retryTimer = setTimeout(flush, RETRY_MS); }
@@ -66,13 +67,15 @@ export async function refresh() {
     const j = await callApi(S.cfg, "load");
     if (S.queue.length || S.seq !== seq0) return;
     const rows = (j.rows || []).map(normRow);
+    let note = ""; try { note = describeRemoteChange(S.rawSettings || {}, j.settings || {}, S.rows, rows); } catch { /* 比對失敗不影響同步 */ }
     S.rows = rows;
     S.rawSettings = j.settings || {};
     S.settings = { ...DEFAULT_SETTINGS, ...S.rawSettings };
     await DB.replaceRows(rows);
     await DB.setMeta("settings", S.rawSettings);
     await DB.setMeta("lastSync", Date.now());
-    S.error = "";
+    S.error = ""; S.lastOk = Date.now();
+    if (note) document.dispatchEvent(new CustomEvent("cozy-remote-change", { detail: note }));
   } catch (e) {
     S.error = e.fatal ? e.message : `讀取雲端失敗（${e.message}），先顯示上次的資料`;
   }

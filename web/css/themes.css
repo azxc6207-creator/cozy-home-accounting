@@ -214,3 +214,9 @@ button.hbar.tap:active{transform:scale(.985)}
 [data-theme="sky"] #page-home .calendar::after{background-image:url("../assets/themes/cal-sky.webp")}
 [data-theme="green"] #page-home .calendar::after{background-image:url("../assets/themes/cal-green.webp")}
 @media (max-width:380px){#page-home .calendar{--cal-deco:38px}}
+
+/* 同步提醒列：只在「沒有成功和雲端同步」時出現，點一下重試；出現時內容整體往下讓出一條 */
+.sync-banner{position:fixed;left:12px;right:12px;top:calc(var(--safe-t) + 6px);z-index:60;min-height:44px;padding:8px 14px;border-radius:14px;border:1.5px solid #E9A23B;background:#FFF3D6;color:#7A4A00;font:inherit;font-size:14px;font-weight:800;line-height:1.35;text-align:left;box-shadow:0 6px 18px rgba(0,0,0,.14);cursor:pointer}
+.sync-banner[hidden]{display:none}
+.sync-banner:active{transform:scale(.985)}
+html.has-banner{--top-pad:calc(14px + var(--safe-t) + 54px)}

@@ -10,6 +10,7 @@ import { initFilters, renderFilterChips } from "./modules/filters.js";
 import { initHome, renderHome, renderStatus } from "./modules/home.js";
 import { initEntrySheet, openEntry } from "./modules/entry-sheet.js";
 import { initStats, renderStats } from "./modules/stats.js";
+import { initSyncWatch, renderSyncBanner } from "./modules/syncwatch.js";
 import { runFixed } from "./modules/fixed.js";
 import { parseVoiceText } from "./modules/voice.js";
 import { initSettle, renderSettle } from "./modules/settle.js";
@@ -67,6 +68,7 @@ function showPage(name) {
 }
 
 function rerender() {
+  renderSyncBanner();
   if (page === "home") { renderHome(); if ($("filterBox").open) renderFilterChips(); }
   else if (page === "stats") renderStats();
   else if (page === "settle") renderSettle();
@@ -129,6 +131,7 @@ async function init() {
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && connected()) syncAll(); });
   window.addEventListener("online", () => { if (connected()) syncAll(); });
 
+  initSyncWatch({ syncAll, showPage });
   initPwa({ onUpdateReady: (apply) => toast("有新版本可以使用", { action: apply, actionLabel: "更新", ms: 60000 }) });
 }
 
