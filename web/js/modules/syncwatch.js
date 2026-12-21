@@ -25,35 +25,56 @@ export function describeRemoteChange(prevSettings, nextSettings, prevRows, nextR
   return parts.join("、");
 }
 
+const SHOW_MS = 6000;           // 提醒列出現後約 6 秒自動收起
+const SNOOZE_MS = 10 * 60000;   // 按「稍後」後，10 分鐘內不再為同一類問題顯示
 let qSince = 0, lastRun = 0, handlers = null;
+let shown = null;               // { key, since }：目前這一類提醒從什麼時候開始顯示
+let snooze = null;              // { key, until }
+let autoClosed = "";            // 已自動收起的提醒類型（同類型不再跳出，直到類型改變或同步成功）
+let seenOk = 0, hideTimer = 0;
 
 function bannerState() {
   if (!connected() || S.cfg.demo) return null;
   const now = Date.now();
-  if (S.error && /登入/.test(S.error)) return { text: "⚠️ Google 登入已過期，目前不會和另一位同步　點此重新登入", go: "settings" };
-  if (S.error) return { text: `⚠️ 同步失敗，你和另一位的資料可能不一致${S.queue.length ? `（${S.queue.length} 筆修改未送出）` : ""}　點此重試` };
-  if (S.queue.length && !navigator.onLine) return { text: `📴 目前離線，${S.queue.length} 筆修改先存在手機，連線後自動同步` };
-  if (S.queue.length && qSince && now - qSince > PENDING_MS) return { text: `⏳ 有 ${S.queue.length} 筆修改還沒送出　點此重試` };
+  if (S.error && /登入/.test(S.error)) return { key: "expired", text: "⚠️ Google 登入已過期，目前不會和另一位同步　點此重新登入", go: "settings" };
+  if (S.error) return { key: "error", text: `⚠️ 同步失敗，你和另一位的資料可能不一致${S.queue.length ? `（${S.queue.length} 筆修改未送出）` : ""}　點此重試` };
+  if (S.queue.length && !navigator.onLine) return { key: "offline", text: `📴 目前離線，${S.queue.length} 筆修改先存在手機，連線後自動同步` };
+  if (S.queue.length && qSince && now - qSince > PENDING_MS) return { key: "pending", text: `⏳ 有 ${S.queue.length} 筆修改還沒送出　點此重試` };
   const last = Math.max(S.lastOk || 0, S.bootAt || 0);
-  if (document.visibilityState === "visible" && now - last > STALE_MS) return { text: `⚠️ 已超過 ${Math.floor((now - last) / 60000)} 分鐘沒有和雲端同步　點此同步` };
+  if (document.visibilityState === "visible" && now - last > STALE_MS) return { key: "stale", text: `⚠️ 已超過 ${Math.floor((now - last) / 60000)} 分鐘沒有和雲端同步　點此同步` };
   return null;
 }
 
 export function renderSyncBanner() {
   const now = Date.now();
   if (S.queue.length) { if (!qSince) qSince = now; } else qSince = 0;
-  const b = $("syncBanner"), st = bannerState();
-  b.hidden = !st; b.dataset.go = st?.go || "";
-  if (st) b.textContent = st.text;
+  if (S.lastOk !== seenOk) { seenOk = S.lastOk; snooze = null; autoClosed = ""; shown = null; }   // 同步成功：清掉「稍後」與「已收起」
+  let st = bannerState();
+  if (st) {
+    if (!shown || shown.key !== st.key) { shown = { key: st.key, since: now }; autoClosed = ""; }   // 問題類型改變：可以再次顯示
+    if (snooze && snooze.key === st.key && now < snooze.until) st = null;
+    else if (snooze && now >= snooze.until) { snooze = null; shown.since = now; autoClosed = ""; }   // 稍後到期：重新顯示一次（再 6 秒）
+    if (st && autoClosed === st.key) st = null;
+    if (st && now - shown.since >= SHOW_MS) { autoClosed = st.key; st = null; }
+  } else shown = null;
+  const b = $("syncBanner");
+  b.hidden = !st; $("syncBannerMain").dataset.go = st?.go || "";
+  if (st) $("syncBannerMain").textContent = st.text;
   document.documentElement.classList.toggle("has-banner", !!st);
+  clearTimeout(hideTimer);
+  if (st) hideTimer = setTimeout(renderSyncBanner, Math.max(200, SHOW_MS - (now - shown.since) + 50));
 }
 
 export function initSyncWatch({ syncAll, showPage }) {
   handlers = { syncAll, showPage };
   S.bootAt = Date.now();
-  $("syncBanner").onclick = async () => {
-    if ($("syncBanner").dataset.go === "settings") { showPage("settings"); return; }
-    $("syncBanner").textContent = "同步中…";
+  $("syncBannerLater").onclick = () => {
+    if (shown) snooze = { key: shown.key, until: Date.now() + SNOOZE_MS };
+    renderSyncBanner();
+  };
+  $("syncBannerMain").onclick = async () => {
+    if ($("syncBannerMain").dataset.go === "settings") { showPage("settings"); return; }
+    $("syncBannerMain").textContent = "同步中…";
     await syncAll(true);
     toast(S.error ? `⚠️ ${S.error}` : "✅ 已同步", { ms: 2500 });
     renderSyncBanner();
