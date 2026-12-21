@@ -203,3 +203,14 @@ button.hbar.tap:active{transform:scale(.985)}
 .cat-detail{margin-top:10px;display:grid;gap:8px}
 #queryPanel{display:grid;gap:8px}
 #queryPanel .day-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+/* 首頁月曆右下角的小插圖（1.18.0）：只用 ::after，放在日期數字後面，不擋點擊、不增加高度。未列出的主題不顯示 */
+#page-home .calendar{position:relative;isolation:isolate;--cal-deco:44px}
+#page-home .calendar::after{content:"";position:absolute;right:5px;bottom:4px;width:var(--cal-deco);height:var(--cal-deco);background:no-repeat right bottom/contain;opacity:.9;pointer-events:none;z-index:-1;display:none}
+:is([data-theme="sakura"],[data-theme="mist"],[data-theme="lavender"],[data-theme="sky"],[data-theme="green"]) #page-home .calendar::after{display:block}
+[data-theme="sakura"] #page-home .calendar::after{background-image:url("../assets/themes/cal-sakura.webp")}
+[data-theme="mist"] #page-home .calendar::after{background-image:url("../assets/themes/cal-mist.webp")}
+[data-theme="lavender"] #page-home .calendar::after{background-image:url("../assets/themes/cal-lavender.webp")}
+[data-theme="sky"] #page-home .calendar::after{background-image:url("../assets/themes/cal-sky.webp")}
+[data-theme="green"] #page-home .calendar::after{background-image:url("../assets/themes/cal-green.webp")}
+@media (max-width:380px){#page-home .calendar{--cal-deco:38px}}
