@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="狀態列測試2">
+<title>狀態列測試2</title>
+<style>
+:root{--bar:#FDE9E1}
+html{background:var(--bar)}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bar)}
+#probe{position:fixed;left:0;top:0;width:0;height:0;padding-top:env(safe-area-inset-top,0px)}
+/* 基本款：和 1.20.1 相同的 14px 實色條 */
+#bar{position:fixed;top:0;left:0;right:0;height:14px;background:var(--bar);z-index:21;pointer-events:none}
+#bar::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px;background:linear-gradient(180deg,var(--bar),transparent)}
+.blk{margin:10px 12px;padding:18px;border-radius:16px;background:#fff;border:2px solid #e8a;font-size:20px;font-weight:700;color:#444}
+.blk:nth-child(3n){background:#cfe8ff;border-color:#69c}
+.blk:nth-child(3n+1){background:#ffe9b8;border-color:#d93}
+#top-pad{height:100px}
+#ctl{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:50;background:#fff;border:2px solid #333;border-radius:14px;padding:8px;font-size:13px;line-height:1.5;color:#111}
+#ctl button{font-size:14px;padding:7px 8px;margin:3px 3px 3px 0;border-radius:10px;border:2px solid #333;background:#eee}
+#ctl button.on{background:#7c7}
+#info{white-space:pre-wrap;font-family:ui-monospace,monospace;font-size:12px}
+
+/* 項目1：切換主題用的全螢幕覆蓋層（和 App 的 html::after 相同，平常透明） */
+html.c1::after{content:"";position:fixed;inset:0;background:var(--bar);z-index:9999;opacity:0;pointer-events:none;transition:opacity .25s ease}
+/* 項目2：背景動畫層（和 App 的 .bg-anim 相同：固定、全螢幕、在最底層） */
+.bgx{display:none;position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:linear-gradient(180deg,#FDE9E1 0%,#FFEFD2 100%)}
+.bgx i{position:absolute;border-radius:50%;will-change:transform;width:300px;height:300px;right:-100px;top:-80px;background:radial-gradient(circle,rgba(250,190,150,.45) 0%,rgba(250,190,150,0) 68%)}
+html.c2 .bgx{display:block}
+/* 項目3：頂部插圖（和 App 的 .art-top 相同：固定、z-index 20、有遮罩） */
+.artx{display:none;position:fixed;left:0;right:0;top:0;height:69px;z-index:20;pointer-events:none;background:url("assets/themes/sakura-top-v2.webp") no-repeat center top/100% auto;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 12px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 12px),transparent)}
+html.c3 .artx{display:block}
+/* 項目4：卡片使用毛玻璃（和 App 的 .panel 相同） */
+html.c4 .blk{-webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px)}
+</style>
+</head>
+<body>
+<div id="probe"></div>
+<div class="bgx"><i></i></div>
+<div class="artx"></div>
+<div id="bar"></div>
+<div id="list"></div><div style="height:300px"></div>
+<div id="ctl">
+  <div id="info"></div>
+  <div>逐項打開，每開一項就往上捲，看狀態列有沒有透出內容：</div>
+  <button data-c="c1">1 切換覆蓋層：關</button>
+  <button data-c="c2">2 背景動畫層：關</button>
+  <button data-c="c3">3 頂部插圖：關</button>
+  <button data-c="c4">4 卡片毛玻璃：關</button>
+</div>
+<script>
+var list=document.getElementById("list");
+list.insertAdjacentHTML("beforebegin",'<div id="top-pad"></div>');
+for(var i=1;i<=60;i++){var d=document.createElement("div");d.className="blk";d.textContent="第 "+i+" 列　往上捲，看最上方狀態列";list.appendChild(d)}
+var names={c1:"1 切換覆蓋層",c2:"2 背景動畫層",c3:"3 頂部插圖",c4:"4 卡片毛玻璃"};
+function info(){
+  var st=(window.navigator.standalone===true||matchMedia("(display-mode: standalone)").matches);
+  var safe=document.getElementById("probe").getBoundingClientRect().height;
+  document.getElementById("info").textContent=
+   "模式："+(st?"主畫面 App":"Safari 網頁")+"　safe-top："+safe+"px　視窗高："+innerHeight+"px　捲動："+Math.round(scrollY)+"px";
+}
+Array.prototype.forEach.call(document.querySelectorAll("#ctl button"),function(b){
+  b.onclick=function(){var c=b.getAttribute("data-c");var on=document.documentElement.classList.toggle(c);b.classList.toggle("on",on);b.textContent=names[c]+(on?"：開":"：關");info()};
+});
+addEventListener("scroll",info,{passive:true});addEventListener("resize",info);info();
+</script>
+</body>
+</html>
