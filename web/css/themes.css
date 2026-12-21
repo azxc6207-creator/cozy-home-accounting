@@ -181,7 +181,9 @@ html[data-theme="classic"]{--bar:#FFF6E0;background:var(--bar)}
 #page-home .summary .card{padding:8px 8px}
 #page-home .fold-panel summary{min-height:44px}
 
-#barFill{position:fixed;top:0;left:0;right:0;height:max(var(--safe-t),4px);background:var(--bar,var(--bg));z-index:21;pointer-events:none}
+#barFill{position:fixed;top:0;left:0;right:0;height:max(var(--safe-t),14px);background:var(--bar,var(--bg));z-index:21;pointer-events:none}
+/* iOS 26+ 主畫面 App：安全區在 App 裡是 0，色條至少要 14px 才讓系統判定「頂端有實色固定區塊」而不畫狀態列模糊；若實機仍半透明，改成 20px */
+#barFill::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px;background:linear-gradient(180deg,var(--bar,var(--bg)),transparent)}
 
 /* 切換主題的淡出／淡入：用目前主題底色蓋住整個畫面，重新載入後再淡出 */
 html::after{content:"";position:fixed;inset:0;background:var(--bar,var(--bg));z-index:9999;opacity:0;pointer-events:none;transition:opacity .25s ease}
