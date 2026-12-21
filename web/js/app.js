@@ -14,7 +14,7 @@ import { runFixed } from "./modules/fixed.js";
 import { parseVoiceText } from "./modules/voice.js";
 import { initSettle, renderSettle } from "./modules/settle.js";
 import { initMemo, renderMemo } from "./modules/memo.js";
-import { initSettings, renderSettings } from "./modules/settings.js";
+import { initSettings, renderSettings, autoConnectAfterLogin } from "./modules/settings.js";
 import { applyTheme, getTheme } from "./theme.js";
 import { initAccordion } from "./accordion.js";
 
@@ -106,7 +106,7 @@ async function init() {
   initFilters({ openEntry });
   initEntrySheet({ saved: () => {}, settingsPage: () => showPage("settings") });
   initStats({ openEntry }); initSettle(); initMemo();
-  document.addEventListener("cozy-auth", () => { toast("已登入 Google"); syncAll(); });
+  document.addEventListener("cozy-auth", async () => { const fresh = await autoConnectAfterLogin(); toast(fresh ? "已登入 Google 並連線" : "已登入 Google"); syncAll(); });
   initSettings();
   onChange(rerender);
   initAccordion();

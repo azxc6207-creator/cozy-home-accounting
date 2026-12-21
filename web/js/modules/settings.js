@@ -9,7 +9,7 @@ import { checkForUpdate, getApply } from "../pwa.js";
 import { toast } from "./toast.js";
 import { exportJson, exportCsv, importText } from "../backup.js";
 import { renderManage } from "./manage.js";
-import { renderGoogleButton, signOut, tokenValid } from "../authentication.js";
+import { renderGoogleButton, signOut, tokenValid, exchangeSession } from "../authentication.js";
 import { THEMES, getTheme, applyTheme } from "../theme.js";
 
 const isStandalone = () => window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
@@ -27,6 +27,21 @@ function renderGoogle() {
     gBtnFor = c.clientId;
     renderGoogleButton($("gBtn"), c.clientId).catch(() => { gBtnFor = ""; $("gBtn").textContent = ""; st.textContent += "\n⚠️ 無法載入 Google 登入（需要網路連線，且用戶端 ID 要正確）"; });
   } else if (!c.clientId) { gBtnFor = ""; $("gBtn").textContent = ""; }
+}
+
+/** Google 登入成功後呼叫：若網址欄已填但還沒按過「連線」，就直接存下來並換 24 小時憑證，不用再按一次「連線」。回傳是否剛完成連線 */
+export async function autoConnectAfterLogin() {
+  if (S.cfg.url) return false;
+  const url = ($("cfgUrl").value || "").trim();
+  if (!url) return false;
+  const v = validateUrl(url);
+  if (!v.ok) { toast(v.message, { ms: 6000 }); return false; }
+  if (S.cfg.demo) await resetLocalData([]);
+  S.cfg = { ...S.cfg, url, demo: false, key: $("cfgKey").value || S.cfg.key || "" }; S.error = "";
+  await DB.setMeta("cfg", S.cfg);
+  await exchangeSession(S.cfg);
+  emit();
+  return true;
 }
 
 export function renderSettings() {
