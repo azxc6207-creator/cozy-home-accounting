@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#FDE9E1">
+<meta name="description" content="小窩記帳：兩個人的手機記帳本，資料存在你自己的 Google 試算表">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="小窩記帳">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+<title>小窩記帳（診斷）</title>
+<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/mobile.css">
+<link rel="stylesheet" href="css/themes.css">
+<script>(function(){var C={sakura:"#FDE9E1",sky:"#E3EEFD",green:"#F3EECC",lavender:"#F8E5F0",mist:"#EEF3FD",classic:"#FFF6E0"},t="sakura";try{t=localStorage.getItem("cozy-theme")||"sakura"}catch(e){}if(!C[t])t="sakura";document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",C[t]);if(sessionStorage.getItem("cozy-reopen")){var h=document.documentElement;h.classList.add("cover","nofade");setTimeout(function(){h.classList.remove("cover","nofade")},4000)}})()</script>
+</head>
+<body>
+<!-- 畫面最上緣的主題色細條：讓 Safari 判斷上方狀態列顏色時抓得到（隨主題變色） -->
+<div id="barFill" aria-hidden="true"></div>
+<div class="art art-top" id="artTop" aria-hidden="true"></div>
+<div class="art art-bot" id="artBot" aria-hidden="true"></div>
+<div class="bg-anim" id="bgAnim" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><span class="f f1">🐾</span><span class="f f2">✨</span><span class="f f3">🐾</span><span class="f f4">🍪</span><span class="f f5">✨</span><span class="f f6">🐾</span></div>
+<div id="page-home" class="page" hidden>
+
+  <main>
+    <section class="panel calendar" id="calendar" aria-label="月曆"></section>
+
+    <section class="summary" aria-label="本月總計">
+      <div class="card"><div class="k">收入</div><div class="v inc" id="sumInc">0</div></div>
+      <div class="card"><div class="k">支出</div><div class="v exp" id="sumExp">0</div></div>
+      <div class="card"><div class="k">結餘</div><div class="v" id="sumBal">0</div></div>
+    </section>
+
+    <details class="panel fold-panel" id="voiceBox">
+      <summary>🎤 語音／文字快速記帳</summary>
+      <form id="voiceForm" class="inline-form" autocomplete="off">
+        <input id="voiceIn" type="text" enterkeyhint="go" placeholder="例如：今天鼠寶支付晚餐100元" aria-label="說一句話或打一句話">
+        <button class="btn" type="submit">解析</button>
+      </form>
+      <p class="hint">語音：點輸入框後按 iPhone 鍵盤右下角的麥克風聽寫。解析後會開啟記帳表單讓你確認，不會直接寫入。</p>
+    </details>
+
+    <div id="budgets"></div>
+
+    <details class="panel fold-panel filters" id="filterBox">
+      <summary>🔍 篩選查詢 <span id="filterBadge"></span></summary>
+      <div class="filter-panel" id="filterPanel">
+        <div class="lbl">成員</div>
+        <div class="chips" id="fMember"></div>
+        <div class="lbl">類別</div>
+        <div class="chips" id="fCat"></div>
+        <label class="lbl" for="fKw">關鍵字（項目／備註）</label>
+        <input id="fKw" type="search" enterkeyhint="search" placeholder="輸入關鍵字" autocomplete="off">
+        <div class="lbl">查詢區間（上面的成員、類別、關鍵字也會一起套用）</div>
+        <div class="date-range">
+          <label>開始<input type="date" id="fFrom"></label>
+          <label>結束<input type="date" id="fTo"></label>
+        </div>
+        <div class="row-actions">
+          <button class="btn primary" id="fQuery" type="button">🔍 查詢</button>
+          <button class="btn ghost" id="fReset" type="button">↺ 重置全部</button>
+        </div>
+      </div>
+    </details>
+
+    <section class="panel" id="queryPanel" aria-label="查詢結果" hidden>
+      <div class="day-head"><span id="qTitle"></span><span id="qSum"></span></div>
+      <div id="qList"></div>
+      <div class="empty" id="qEmpty" hidden>這個區間沒有符合的紀錄</div>
+      <button class="btn ghost" id="qClose" type="button">收起查詢結果</button>
+    </section>
+
+    <section class="panel" id="dayPanel" aria-label="當天明細">
+      <div class="day-head" id="dayHead"></div>
+      <div id="list"></div>
+      <div id="empty" class="empty" hidden></div>
+    </section>
+  </main>
+</div>
+
+<div id="page-stats" class="page" hidden>
+  <main>
+    <section class="panel">
+      <div class="lbl">資料種類</div><div class="chips" id="stKind"></div>
+      <div class="lbl">成員</div><div class="chips" id="stMember"></div>
+      <div class="lbl">趨勢單位（月＝近 12 個月，結束在明細頁的月份）</div><div class="chips" id="stUnit"></div>
+      <div id="stCatWrap"><div class="lbl">項目</div><div class="chips" id="stCat"></div></div>
+    </section>
+    <section class="panel"><h2>收支趨勢</h2><div id="stTrend"></div></section>
+    <section class="panel"><h2>期間分析</h2>
+      <div class="date-range">
+        <label>開始<input type="date" id="stFrom"></label>
+        <label>結束<input type="date" id="stTo"></label>
+      </div>
+      <button type="button" class="btn ghost" id="stThisMonth">明細頁的這個月</button>
+      <div id="stBreak"></div>
+    </section>
+  </main>
+</div>
+
+<div id="page-settle" class="page" hidden>
+  <main>
+    <section class="panel">
+      <h2>結帳區間</h2>
+      <div class="chips"><button type="button" class="chip" id="sThisMonth">本月</button><button type="button" class="chip" id="sLastMonth">上個月</button></div>
+      <div class="date-range">
+        <label>開始<input type="date" id="sFrom"></label>
+        <label>結束<input type="date" id="sTo"></label>
+      </div>
+      <div class="s-count" id="sCount"></div>
+      <details id="sDetailBox"><summary class="sum-btn">查看帳本明細</summary><div id="sDetail"></div></details>
+    </section>
+    <section class="panel">
+      <h2>額外項目</h2>
+      <p class="hint">不在帳本內、但要一起結帳計算的金額（例如代墊的計程車費）</p>
+      <form id="sExForm" autocomplete="off">
+        <label class="lbl" for="sExDesc">項目說明</label><input id="sExDesc" type="text" placeholder="例如：代墊的計程車費">
+        <label class="lbl" for="sExAmt">金額</label><input id="sExAmt" type="text" inputmode="decimal" placeholder="金額">
+        <div class="lbl">類型</div><div class="chips" id="sExType"></div>
+        <div class="lbl">由誰支付／收取</div><div class="chips" id="sExPayer"></div>
+        <label class="lbl" for="sExNote">備註（選填）</label><input id="sExNote" type="text">
+        <button class="btn" type="submit">加入結帳清單</button>
+      </form>
+      <div id="sExtras"></div>
+    </section>
+    <section class="panel">
+      <h2>💰 結帳計算（AA 平分）</h2>
+      <div id="sResult"></div>
+      <div class="lbl">全員同意後才能結帳</div>
+      <div id="sAgree" class="agree"></div>
+      <button class="btn primary" type="button" id="sConfirm" disabled>🤝 確認結帳</button>
+    </section>
+    <details class="panel fold-panel"><summary>📜 結帳歷史紀錄 <span id="sHistCount"></span></summary><div id="sHistory"></div></details>
+  </main>
+</div>
+
+<div id="page-memo" class="page" hidden>
+  <main>
+    <section class="panel">
+      <h2>備忘錄</h2>
+      <form id="memoForm" class="inline-form" autocomplete="off"><input id="memoIn" type="text" placeholder="新增備忘錄" aria-label="新增備忘錄"><button class="btn" type="submit">新增</button></form>
+      <div id="memoList"></div>
+    </section>
+    <section class="panel">
+      <h2>🛒 購物清單</h2>
+      <form id="shopForm" class="inline-form" autocomplete="off"><input id="shopIn" type="text" placeholder="要買什麼？" aria-label="新增購物項目"><button class="btn" type="submit">新增</button></form>
+      <div id="shopList"></div>
+    </section>
+  </main>
+</div>
+
+<div id="page-settings" class="page" hidden>
+  <main>
+    <details class="panel fold-panel" id="themeFold">
+      <summary>🎨 介面主題</summary>
+      <p class="hint">點一下就會套用並記住（畫面會淡出再回來一次，只換外觀、不動資料）。選擇只記在這支裝置（Safari 與主畫面 App 各自設定）。</p>
+      <div class="theme-grid" id="themeGrid" role="radiogroup" aria-label="介面主題"></div>
+    </details>
+
+    <details class="panel fold-panel" id="connFold">
+      <summary>☁️ 雲端連線與 Google 登入</summary>
+      <h3 class="sub-h">雲端連線</h3>
+      <p class="hint" id="connState"></p>
+      <p class="sync" id="syncStatus" role="status"></p>
+      <form id="setup" autocomplete="off">
+        <label class="lbl" for="cfgUrl">Apps Script 網址（以 /exec 結尾）</label>
+        <input id="cfgUrl" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec">
+        <label class="lbl" for="cfgKey">密碼（API_KEY；改用 Google 登入後可留空）</label>
+        <input id="cfgKey" type="password" autocomplete="off">
+        <div class="row-actions">
+          <button type="submit" class="btn primary">連線</button>
+          <button type="button" class="btn" id="syncNow">立即同步</button>
+        </div>
+        <div class="row-actions">
+          <button type="button" class="btn ghost" id="cfgDemo">示範模式</button>
+          <button type="button" class="btn ghost" id="cfgDisconnect">中斷連線</button>
+        </div>
+      </form>
+      <h3 class="sub-h">🔐 Google 登入（較安全）</h3>
+      <p class="hint">用你的 Google 帳號登入，只有 Apps Script 允許名單內的帳號能讀寫資料，不再需要共用密碼。設定步驟見 README。</p>
+      <label class="lbl" for="cfgClient">OAuth 用戶端 ID（Google Cloud 取得，公開資訊）</label>
+      <input id="cfgClient" type="text" inputmode="url" autocomplete="off" placeholder="123456-abc.apps.googleusercontent.com">
+      <div class="hint" id="gStatus"></div>
+      <div id="gBtn" class="g-btn"></div>
+      <div class="row-actions"><button type="button" class="btn ghost" id="gOut" hidden>登出 Google</button></div>
+    </details>
+
+    <details class="panel fold-panel" id="deviceFold">
+      <summary>📲 換裝置／加入主畫面時</summary>
+      <p class="hint">Safari 和「加入主畫面」的 App 資料是分開的，加入主畫面後要重新連線。用設定代碼可以免重打：先在已連線的地方按「產生」，再到新的地方貼上。<strong>代碼內含密碼，請勿分享給別人。</strong></p>
+      <div class="row-actions">
+        <button type="button" class="btn" id="codeMake">產生設定代碼</button>
+      </div>
+      <input id="codeOut" type="text" readonly aria-label="設定代碼" hidden>
+      <label class="lbl" for="codeIn">貼上設定代碼</label>
+      <input id="codeIn" type="text" autocomplete="off" placeholder="貼上後按「套用」">
+      <div class="row-actions"><button type="button" class="btn" id="codeApply">套用</button></div>
+    </details>
+
+    <details class="panel fold-panel" id="manageFold">
+      <summary>🛠️ 管理</summary>
+      <p class="hint">成員、分類、預算、專案、固定收支、儲蓄目標。修改會同步到 Google 試算表的設定列；刪除成員或分類不會改動已記的帳。</p>
+      <div id="manage"></div>
+    </details>
+
+    <details class="panel fold-panel" id="backupFold">
+      <summary>💾 備份與匯入</summary>
+      <p class="hint">JSON 含帳目與設定，建議定期備份。匯入只會補上目前沒有的紀錄（以 ID 判斷），不會覆蓋或刪除現有資料。</p>
+      <div class="btn-row"><button class="btn" type="button" id="bkJson">匯出 JSON（完整）</button><button class="btn" type="button" id="bkCsv">匯出 CSV（Excel）</button></div>
+      <label class="btn file-btn" for="bkFile">匯入 JSON／CSV</label><input type="file" id="bkFile" accept=".json,.csv,application/json,text/csv" hidden>
+      <div class="hint" id="bkMsg"></div>
+    </details>
+
+    <section class="panel">
+      <h2>關於</h2>
+      <p class="hint" id="aboutInfo"></p>
+      <div class="row-actions"><button type="button" class="btn" id="checkUpdate">檢查更新</button></div>
+    </section>
+  </main>
+</div>
+
+<!-- 「＋」放在頁面外面：換頁滑動時不會被頁面的位移帶著跑 -->
+<button class="fab" id="fab" aria-label="新增一筆" hidden>＋</button>
+
+<nav class="bottom-nav" aria-label="主要導覽">
+  <button class="nav-btn on" data-page="home" aria-current="page"><span class="ic">🏠</span><span>明細</span></button>
+  <button class="nav-btn" data-page="stats"><span class="ic">📊</span><span>統計</span></button>
+  <button class="nav-btn" data-page="settle"><span class="ic">🐾</span><span>算算帳</span></button>
+  <button class="nav-btn" data-page="memo"><span class="ic">📝</span><span>備忘</span></button>
+  <button class="nav-btn" data-page="settings"><span class="ic">⚙️</span><span>設定</span></button>
+</nav>
+
+<!-- 新增／編輯 -->
+<div class="sheet-wrap" id="sheetWrap" hidden>
+  <div class="backdrop" id="sheetBackdrop"></div>
+  <form class="sheet" id="sheet" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-title" id="sheetTitle">記一筆</div>
+    <div class="seg" id="typeSeg" role="tablist">
+      <button type="button" role="tab" data-v="支出" class="on">💸 支出</button>
+      <button type="button" role="tab" data-v="收入">✨ 收入</button>
+    </div>
+    <label class="lbl" for="fDate">日期</label>
+    <input id="fDate" type="date" required>
+    <div class="lbl">成員</div>
+    <div class="chips" id="sMember"></div>
+    <div class="lbl">分類</div>
+    <div class="chips" id="sCat"></div>
+    <div id="sProjWrap" hidden><div class="lbl">專案（選填）</div><div class="chips" id="sProj"></div></div>
+    <label class="lbl" for="fItem">項目</label>
+    <input id="fItem" type="text" enterkeyhint="next" placeholder="例如：晚餐" maxlength="60">
+    <label class="lbl" for="fAmt">金額（可打算式，或說「1加1」）</label>
+    <input id="fAmt" type="text" inputmode="text" enterkeyhint="done" placeholder="例如：120 或 80+40">
+    <div class="calc" id="calcHint" aria-live="polite"></div>
+    <label class="lbl" for="fNote">備註（選填）</label>
+    <input id="fNote" type="text" enterkeyhint="done" maxlength="80">
+    <div class="sheet-actions">
+      <button type="button" class="btn ghost" id="sCancel">取消</button>
+      <button type="button" class="btn danger" id="sDelete" hidden>刪除</button>
+      <button type="submit" class="btn primary" id="sSave">儲存</button>
+    </div>
+  </form>
+</div>
+
+<button id="syncBanner" class="sync-banner" type="button" role="alert" hidden></button>
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button id="toastBtn" class="link-btn" hidden></button></div>
+<script type="module" src="js/app.js"></script>
+
+<style>
+#dg{position:fixed;left:6px;right:6px;bottom:calc(var(--nav-h,64px) + env(safe-area-inset-bottom,0px) + 8px);z-index:9000;background:#fff;border:2px solid #333;border-radius:12px;padding:6px 8px;font-size:12px;line-height:1.4;color:#111;max-height:34vh;overflow:auto}
+#dg button{font-size:12.5px;padding:5px 7px;margin:2px 2px 2px 0;border-radius:9px;border:2px solid #333;background:#eee;color:#111}
+#dg button.on{background:#7c7}
+#dgi{font-family:ui-monospace,monospace;white-space:pre-wrap}
+#dgh{float:right;border-color:#999}
+</style>
+<div id="dg"><button id="dgh">收合</button><div id="dgi"></div><div>一次打開一項（綠色＝已關閉該設定），每次都把月曆往上捲，看狀態列是否變實色：</div><div id="dgb"></div></div>
+<script>
+(function(){
+var items=[
+ ["1 body 回彈設定","body{overscroll-behavior-y:auto!important}"],
+ ["2 100vh 最小高度","body,.page{min-height:0!important}"],
+ ["3 左右安全區","body{padding-left:0!important;padding-right:0!important}"],
+ ["4 上下插圖",".art{display:none!important}"],
+ ["5 背景動畫層",".bg-anim{display:none!important}"],
+ ["6 導覽列與＋鈕",".bottom-nav,.fab{display:none!important}"],
+ ["7 切換覆蓋層","html::after{display:none!important}"],
+ ["8 色條漸層","#barFill::after{display:none!important}"],
+ ["9 毛玻璃","*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}"],
+ ["10 動畫與 will-change","*{will-change:auto!important;animation:none!important}"]
+];
+var box=document.getElementById("dgb"),st=[];
+items.forEach(function(it,i){var b=document.createElement("button");b.textContent=it[0];var s=document.createElement("style");document.head.appendChild(s);st.push(s);
+ b.onclick=function(){var on=!b.classList.contains("on");b.classList.toggle("on",on);s.textContent=on?it[1]:"";info()};box.appendChild(b)});
+var all=document.createElement("button");all.textContent="全部關閉";all.onclick=function(){var btns=box.querySelectorAll("button");var any=!all.classList.contains("on");all.classList.toggle("on",any);
+ for(var i=0;i<items.length;i++){btns[i].classList.toggle("on",any);st[i].textContent=any?items[i][1]:""}info()};box.insertBefore(all,box.firstChild);
+document.getElementById("dgh").onclick=function(){var d=document.getElementById("dgb");d.hidden=!d.hidden;this.textContent=d.hidden?"展開":"收合"};
+function info(){var m=(navigator.standalone===true||matchMedia("(display-mode: standalone)").matches);
+ var p=document.createElement("div");p.style.cssText="position:fixed;padding-top:env(safe-area-inset-top,0px)";document.body.appendChild(p);var t=p.getBoundingClientRect().height;p.remove();
+ document.getElementById("dgi").textContent="模式："+(m?"主畫面 App":"Safari 網頁")+"　safe-top："+t+"px　捲動："+Math.round(scrollY)+"px　主題："+(document.documentElement.dataset.theme||"")}
+addEventListener("scroll",info,{passive:true});info();
+})();
+</script>
+</body>
+</html>
