@@ -54,7 +54,7 @@ export async function flush() {
     }
     S.error = ""; S.lastOk = Date.now();
   } catch (e) {
-    S.error = e.fatal ? e.message : (e.message || "同步失敗");
+    S.error = e.fatal ? e.message : (e.message || "同步失敗"); S.errAt = Date.now();
     if (!e.fatal) { clearTimeout(retryTimer); retryTimer = setTimeout(flush, RETRY_MS); }
   } finally { S.syncing = false; emit(); }
 }
@@ -77,7 +77,7 @@ export async function refresh() {
     S.error = ""; S.lastOk = Date.now();
     if (note) document.dispatchEvent(new CustomEvent("cozy-remote-change", { detail: note }));
   } catch (e) {
-    S.error = e.fatal ? e.message : `讀取雲端失敗（${e.message}），先顯示上次的資料`;
+    S.error = e.fatal ? e.message : `讀取雲端失敗（${e.message}），先顯示上次的資料`; S.errAt = Date.now();
   }
   emit();
 }

@@ -17,6 +17,7 @@ export const S = {
   persistent: true,
   lastOk: 0,   // 最近一次成功和雲端同步的時間
   bootAt: 0,
+  errAt: 0,    // 最近一次同步失敗的時間
 };
 export const connected = () => S.cfg.demo || !!(S.cfg.url && (S.cfg.key || S.cfg.idToken));
 

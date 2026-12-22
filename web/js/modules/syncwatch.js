@@ -4,7 +4,7 @@ import { $ } from "../utils.js";
 import { toast } from "./toast.js";
 
 const AUTO_MS = 60000;      // App 開著且在前景時，每 60 秒讀一次雲端
-const STALE_MS = 10 * 60000; // 超過 10 分鐘沒有成功同步就提醒
+const RESUME_GRACE_MS = 10000; // 開啟／回到前景後，自動同步進行中的前 10 秒先不提醒（等它跑完，失敗才提醒）
 const PENDING_MS = 30000;   // 修改送不出去超過 30 秒就提醒
 
 const LABELS = {
@@ -31,17 +31,16 @@ let qSince = 0, lastRun = 0, handlers = null;
 let shown = null;               // { key, since }：目前這一類提醒從什麼時候開始顯示
 let snooze = null;              // { key, until }
 let autoClosed = "";            // 已自動收起的提醒類型（同類型不再跳出，直到類型改變或同步成功）
-let seenOk = 0, hideTimer = 0;
+let seenOk = 0, hideTimer = 0, resumeAt = 0;
 
 function bannerState() {
   if (!connected() || S.cfg.demo) return null;
   const now = Date.now();
+  if (now - resumeAt < RESUME_GRACE_MS && !(S.errAt > resumeAt)) return null;   // 剛開啟／回到前景：自動同步中，先不要用舊的錯誤或舊的時間嚇人
   if (S.error && /登入/.test(S.error)) return { key: "expired", text: "⚠️ Google 登入已過期，目前不會和另一位同步　點此重新登入", go: "settings" };
   if (S.error) return { key: "error", text: `⚠️ 同步失敗，你和另一位的資料可能不一致${S.queue.length ? `（${S.queue.length} 筆修改未送出）` : ""}　點此重試` };
   if (S.queue.length && !navigator.onLine) return { key: "offline", text: `📴 目前離線，${S.queue.length} 筆修改先存在手機，連線後自動同步` };
   if (S.queue.length && qSince && now - qSince > PENDING_MS) return { key: "pending", text: `⏳ 有 ${S.queue.length} 筆修改還沒送出　點此重試` };
-  const last = Math.max(S.lastOk || 0, S.bootAt || 0);
-  if (document.visibilityState === "visible" && now - last > STALE_MS) return { key: "stale", text: `⚠️ 已超過 ${Math.floor((now - last) / 60000)} 分鐘沒有和雲端同步　點此同步` };
   return null;
 }
 
@@ -81,8 +80,13 @@ export function initSyncWatch({ syncAll, showPage }) {
   };
   const run = () => { if (connected() && !S.cfg.demo && document.visibilityState === "visible") { lastRun = Date.now(); return syncAll(); } };
   setInterval(() => { if (Date.now() - lastRun >= AUTO_MS - 1000) run(); renderSyncBanner(); }, 15000);
-  const kick = () => { if (Date.now() - lastRun > 8000) run(); };
+  // 開啟、切回前景、解除凍結時：先自動同步；失敗才會出現提醒列（舊的待送時間、舊錯誤都重新起算）
+  const resume = () => { resumeAt = Date.now(); S.bootAt = resumeAt; qSince = S.queue.length ? resumeAt : 0; renderSyncBanner(); };
+  resume();
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") resume(); });
+  const kick = () => { resume(); if (Date.now() - lastRun > 8000) run(); };
   window.addEventListener("focus", kick);
   window.addEventListener("pageshow", kick);
+  window.addEventListener("online", resume);
   document.addEventListener("cozy-remote-change", (e) => { if (e.detail) toast(`☁️ 另一位有更新：${e.detail}`, { ms: 5000 }); });
 }
